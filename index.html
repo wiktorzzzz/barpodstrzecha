@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bar Pod Strzechą | Ogródek Piwny • Sosnowiec</title>
+  <meta name="description" content="Bar Pod Strzechą w Sosnowcu (ul. Stefana Kisielewskiego 44). Zapiekanki, burgery, dania z grilla, zimne piwo lane, transmisje sportowe i przestronny ogródek piwny.">
+  <meta name="keywords" content="Bar Pod Strzechą, Sosnowiec, ogródek piwny, zapiekanki, burgery, grill, piwo lane, transmisje meczów">
+  <meta property="og:title" content="Bar Pod Strzechą – Ogródek Piwny • Sosnowiec">
+  <meta property="og:description" content="Zapraszamy na zapiekanki, burgery, dania z grilla i zimne piwo w przyjaznej atmosferze naszego ogródka piwnego.">
+  <meta property="og:type" content="website">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-cream: #faf6f0;
+      --bg-cream-dark: #f0e8dc;
+      --wood-dark: #3e2723;
+      --wood-medium: #5d4037;
+      --accent-green: #2e5a44;
+      --accent-green-hover: #224433;
+      --accent-gold: #d4a373;
+      --text-dark: #2c221e;
+      --text-muted: #6d5c54;
+      --card-bg: #ffffff;
+      --shadow-sm: 0 4px 12px rgba(62, 39, 35, 0.06);
+      --shadow-md: 0 10px 28px rgba(62, 39, 35, 0.12);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--wood-dark);
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== NAWIGACJA ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(62, 39, 35, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 72px;
+    }
+
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--bg-cream);
+      letter-spacing: 0.5px;
+    }
+
+    .logo span {
+      color: var(--accent-gold);
+    }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 26px;
+    }
+
+    nav a {
+      color: #f3ece2;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: color 0.25s;
+      position: relative;
+    }
+
+    nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent-gold);
+      transition: width 0.25s;
+    }
+
+    nav a:hover {
+      color: var(--accent-gold);
+    }
+
+    nav a:hover::after {
+      width: 100%;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--bg-cream);
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    /* ===== HERO (SEKCJA GŁÓWNA) ===== */
+    .hero {
+      position: relative;
+      min-height: 78vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #ffffff;
+      /* Zmień 'baner.jpg' na nazwę swojego zdjęcia wrzuconego do tego samego folderu */
+      background: linear-gradient(rgba(38, 23, 18, 0.72), rgba(30, 52, 40, 0.78)),
+                  url('baner.jpg') center/cover no-repeat;
+      background-color: var(--wood-dark);
+      padding: 80px 20px;
+    }
+
+    .hero-content {
+      max-width: 780px;
+      animation: fadeSlideUp 0.9s ease-out forwards;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(46, 90, 68, 0.9);
+      border: 1px solid rgba(212, 163, 115, 0.5);
+      color: #f8eedf;
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.6rem, 6vw, 4.4rem);
+      color: #ffffff;
+      margin-bottom: 18px;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero p {
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: #f1e9de;
+      margin-bottom: 34px;
+      font-weight: 400;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 14px 30px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.25s, background-color 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-green);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(46, 90, 68, 0.4);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-green-hover);
+      transform: translateY(-3px);
+    }
+
+    .btn-outline {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border: 2px solid var(--accent-gold);
+      backdrop-filter: blur(4px);
+    }
+
+    .btn-outline:hover {
+      background-color: var(--accent-gold);
+      color: var(--wood-dark);
+      transform: translateY(-3px);
+    }
+
+    /* ===== SEKCJE OGÓLNE ===== */
+    section {
+      padding: 80px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(2rem, 4vw, 2.7rem);
+      margin-bottom: 12px;
+    }
+
+    .section-divider {
+      width: 70px;
+      height: 3px;
+      background: var(--accent-green);
+      margin: 0 auto 14px;
+      border-radius: 2px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 1rem;
+    }
+
+    /* ===== O NAS & GALERIA ===== */
+    .about-section {
+      background-color: var(--card-bg);
+    }
+
+    .about-text-box {
+      max-width: 820px;
+      margin: 0 auto 48px;
+      text-align: center;
+      font-size: 1.08rem;
+      color: var(--text-dark);
+      background: var(--bg-cream);
+      padding: 32px;
+      border-radius: var(--radius);
+      border-left: 5px solid var(--accent-green);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      height: 240px;
+      background: linear-gradient(135deg, var(--wood-medium), var(--wood-dark));
+      box-shadow: var(--shadow-sm);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+      display: block;
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.06);
+    }
+
+    .gallery-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 14px 18px;
+      background: linear-gradient(transparent, rgba(38, 23, 18, 0.88));
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    /* ===== MENU ===== */
+    .category-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+
+    .filter-btn {
+      background: var(--bg-cream-dark);
+      color: var(--wood-dark);
+      border: 1px solid #dfd3c3;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--accent-green);
+      color: #ffffff;
+      border-color: var(--accent-green);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(46, 90, 68, 0.25);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 22px;
+    }
+
+    .menu-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--accent-green);
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .dish-category {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--wood-medium);
+      background: var(--bg-cream);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .dish-portion {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .dish-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--wood-dark);
+    }
+
+    .dish-price {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      white-space: nowrap;
+    }
+
+    .dish-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .click-hint {
+      font-size: 0.78rem;
+      color: var(--accent-green);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* ===== TRANSMISJE TV & REZERWACJE ===== */
+    .features-section {
+      background: linear-gradient(135deg, var(--wood-dark), #2b1a17);
+      color: #ffffff;
+    }
+
+    .features-section h2,
+    .features-section h3 {
+      color: #ffffff;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .feature-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(212, 163, 115, 0.25);
+      border-radius: var(--radius);
+      padding: 36px 30px;
+      transition: transform 0.3s ease;
+    }
+
+    .feature-box:hover {
+      transform: translateY(-4px);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .feature-icon {
+      font-size: 2.3rem;
+      margin-bottom: 16px;
+      display: inline-block;
+    }
+
+    .feature-box h3 {
+      font-size: 1.6rem;
+      margin-bottom: 14px;
+    }
+
+    .feature-box p {
+      color: #e6dcd1;
+      margin-bottom: 20px;
+    }
+
+    .phone-highlight {
+      display: inline-block;
+      background: var(--accent-green);
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      transition: background 0.25s;
+    }
+
+    .phone-highlight:hover {
+      background: var(--accent-gold);
+      color: var(--wood-dark);
+    }
+
+    /* ===== KONTAKT & MAPA ===== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .contact-info {
+      background: var(--card-bg);
+      padding: 36px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .info-icon {
+      font-size: 1.4rem;
+      background: var(--bg-cream);
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+
+    .info-row h4 {
+      font-size: 0.95rem;
+      color: var(--wood-dark);
+      margin-bottom: 4px;
+    }
+
+    .info-row p, .info-row a {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .map-container {
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      min-height: 360px;
+      background: var(--bg-cream-dark);
+    }
+
+    .map-container iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 360px;
+      border: 0;
+      display: block;
+    }
+
+    /* ===== STOPKA ===== */
+    footer {
+      background: var(--wood-dark);
+      color: #d7ccc8;
+      text-align: center;
+      padding: 28px 20px;
+      font-size: 0.9rem;
+    }
+
+    /* ===== MODAL PODGLĄDU PRODUKTU ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 16, 14, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border-radius: 18px;
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      position: relative;
+      animation: scaleUp 0.25s ease;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--wood-dark);
+      font-size: 1.3rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      z-index: 2;
+    }
+
+    .modal-image-box {
+      width: 100%;
+      height: 260px;
+      background: linear-gradient(135deg, var(--wood-medium), var(--accent-green));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-image-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-image-fallback {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .modal-image-fallback span {
+      font-size: 3.5rem;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      padding: 26px;
+    }
+
+    .modal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .modal-price {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--accent-green);
+      margin-bottom: 14px;
+    }
+
+    .modal-desc {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+    }
+
+    /* ===== ANIMACJE ===== */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleUp {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* ===== RESPONSYWNOŚĆ (TELEFON) ===== */
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: block;
+      }
+
+      nav ul {
+        display: none;
+        position: absolute;
+        top: 72px;
+        left: 0;
+        right: 0;
+        background: var(--wood-dark);
+        flex-direction: column;
+        padding: 20px;
+        gap: 16px;
+        text-align: center;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.25);
+      }
+
+      nav ul.active {
+        display: flex;
+      }
+
+      section {
+        padding: 56px 0;
+      }
+
+      .contact-info {
+        padding: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAWIGACJA -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#strona-glowna" class="logo">Bar Pod <span>Strzechą</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Otwórz menu">☰</button>
+      <nav>
+        <ul id="navList">
+          <li><a href="#strona-glowna">Strona Główna</a></li>
+          <li><a href="#o-nas">O Nas</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#transmisje">Transmisje TV</a></li>
+          <li><a href="#rezerwacje">Rezerwacje</a></li>
+          <li><a href="#kontakt">Kontakt</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- SEKCJA GŁÓWNA (HERO) -->
+  <section id="strona-glowna" class="hero">
+    <div class="hero-content">
+      <span class="hero-badge">Ogródek Piwny • Sosnowiec</span>
+      <h1>Bar Pod Strzechą</h1>
+      <p>Swojski klimat, chrupiące zapiekanki, soczyste burgery, dania z grilla oraz zimne piwo w przestronnym ogródku z drewnianymi ławami.</p>
+      <div class="hero-buttons">
+        <a href="#menu" class="btn btn-primary">Zobacz Menu</a>
+        <a href="#rezerwacje" class="btn btn-outline">Zarezerwuj stolik</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- O NAS & GALERIA -->
+  <section id="o-nas" class="about-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>O Nas</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="about-text-box">
+        <p>Bar Pod Strzechą to miejsce stworzone dla osób ceniących sobie przyjazną atmosferę. Oferujemy zapiekanki, burgery, frytki, dania z grilla oraz szeroki wybór napojów i piwa. Do dyspozycji gości jest przestronny ogródek z drewnianymi ławami.</p>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="gallery-item">
+          <img src="galeria1.jpg" alt="Ogródek piwny Bar Pod Strzechą" onerror="this.style.display='none'">
+          <div class="gallery-caption">Przestronny ogródek piwny</div>
+        </div>
+        <div class="gallery-item">
+          <img src="galeria2.jpg" alt="Dania z grilla i zapiekanki" onerror="this.style.display='none'">
+          <div class="gallery-caption">Świeże zapiekanki, burgery i grill</div>
+        </div>
+        <div class="gallery-item">
+          <img src="galeria3.jpg" alt="Wieczorny klimat Baru Pod Strzechą" onerror="this.style.display='none'">
+          <div class="gallery-caption">Przyjazna atmosfera w Sosnowcu</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu">
+    <div class="container">
+      <div class="section-header">
+        <h2>Nasze Menu</h2>
+        <div class="section-divider"></div>
+        <p class="section-subtitle">Kliknij na wybraną pozycję, aby zobaczyć szczegóły oraz podgląd zdjęcia.</p>
+      </div>
+
+      <div class="category-filters" id="categoryFilters">
+        <button class="filter-btn active" data-cat="all">Wszystkie</button>
+        <button class="filter-btn" data-cat="Zapiekanki">Zapiekanki</button>
+        <button class="filter-btn" data-cat="Burgery">Burgery</button>
+        <button class="filter-btn" data-cat="Grill">Grill</button>
+        <button class="filter-btn" data-cat="Przekąski">Przekąski</button>
+        <button class="filter-btn" data-cat="Piwo lane">Piwo lane</button>
+        <button class="filter-btn" data-cat="Napoje zimne">Napoje zimne</button>
+        <button class="filter-btn" data-cat="Napoje bezalkoholowe">Napoje bezalkoholowe</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <!-- TRANSMISJE TV & REZERWACJE -->
+  <section class="features-section">
+    <div class="container">
+      <div class="features-grid">
+        <div id="transmisje" class="feature-box">
+          <span class="feature-icon">⚽</span>
+          <h3>Transmisje TV</h3>
+          <p>Zapraszamy wszystkich kibiców do wspólnego oglądania najważniejszych wydarzeń sportowych na dużych ekranach w towarzystwie zimnego piwa i gorących przekąsek z grilla.</p>
+        </div>
+
+        <div id="rezerwacje" class="feature-box">
+          <span class="feature-icon">📞</span>
+          <h3>Rezerwacje</h3>
+          <p>Rezerwacje stolików przyjmujemy wyłącznie telefonicznie pod poniższym numerem w godzinach otwarcia lokalu.</p>
+          <a href="tel:+48XXXXXXXXX" class="phone-highlight">+48 XXX XXX XXX</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- KONTAKT & MAPA GOOGLE -->
+  <section id="kontakt">
+    <div class="container">
+      <div class="section-header">
+        <h2>Kontakt i Lokalizacja</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="info-row">
+            <div class="info-icon">📍</div>
+            <div>
+              <h4>Adres lokalu</h4>
+              <p>ul. Stefana Kisielewskiego 44, 41-200 Sosnowiec</p>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-icon">🕒</div>
+            <div>
+              <h4>Godziny otwarcia</h4>
+              <p>Poniedziałek: Zamknięte<br>Wtorek – Niedziela: 13:00 – 24:00</p>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-icon">📱</div>
+            <div>
+              <h4>Telefon</h4>
+              <a href="tel:+48XXXXXXXXX">+48 XXX XXX XXX</a>
+            </div>
+          </div>
+
+          <div class="info-row">
+            <div class="info-icon">✉️</div>
+            <div>
+              <h4>E-mail</h4>
+              <a href="mailto:kontakt@barpodstrzecha.pl">kontakt@barpodstrzecha.pl</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-container">
+          <iframe
+            title="Mapa dojazdu – Bar Pod Strzechą Sosnowiec"
+            src="https://maps.google.com/maps?q=ul.%20Stefana%20Kisielewskiego%2044,%2041-200%20Sosnowiec&t=&z=16&ie=UTF8&iwloc=&output=embed"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STOPKA -->
+  <footer>
+    <div class="container">
+      <p>© 2026 Bar Pod Strzechą. Wszelkie prawa zastrzeżone.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL PODGLĄDU POZYCJI -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal" aria-label="Zamknij podgląd">×</button>
+      <div class="modal-image-box" id="modalImageBox">
+        <img id="modalImg" src="" alt="" onerror="this.style.display='none'; document.getElementById('modalFallback').style.display='block';">
+        <div id="modalFallback" class="modal-image-fallback" style="display:none;">
+          <span id="modalIcon">🍽️</span>
+          <p>Podgląd zdjęcia produktu</p>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-meta">
+          <span class="dish-category" id="modalCategory"></span>
+          <span class="dish-portion" id="modalPortion"></span>
+        </div>
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <div class="modal-price" id="modalPrice"></div>
+        <p class="modal-desc" id="modalDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dane menu z Twojego arkusza – pole "img" wskazuje nazwę pliku zdjęcia w tym samym folderze (np. "img/zapiekanka.jpg")
+    const menuData = [
+      { cat: "Zapiekanki", name: "Zapiekanka Klasyczna", desc: "Chrupiąca bagietka z pieczarkami, serem żółtym i sosem czosnkowym lub ketchupem", portion: "350 g", price: "18,00 zł", icon: "🥖", img: "zapiekanka-klasyczna.jpg" },
+      { cat: "Zapiekanki", name: "Zapiekanka Firmowa", desc: "Bagietka z pieczarkami, serem, szynką, boczkiem, cebulką prażoną i ogórkiem kiszonym", portion: "420 g", price: "24,00 zł", icon: "🥖", img: "zapiekanka-firmowa.jpg" },
+      { cat: "Zapiekanki", name: "Zapiekanka Góralska", desc: "Zapiekanka z oscypkiem, boczkiem, żurawiną i serem mozzarella", portion: "400 g", price: "25,00 zł", icon: "🥖", img: "zapiekanka-goralska.jpg" },
+      { cat: "Burgery", name: "Burger Klasyczny", desc: "100% wołowina w bułce maślanej z sałatą, pomidorem, ogórkiem konserwowym i sosem firmowym", portion: "280 g", price: "29,00 zł", icon: "🍔", img: "burger-klasyczny.jpg" },
+      { cat: "Burgery", name: "Cheeseburger Pod Strzechą", desc: "Soczysta wołowina z podwójnym cheddarem, chrupiącym boczkiem, czerwoną cebulą i sosem BBQ", portion: "320 g", price: "33,00 zł", icon: "🍔", img: "cheeseburger.jpg" },
+      { cat: "Burgery", name: "Burger Drwala", desc: "Wołowina, panierowany ser camembert, boczek, rukola i sos żurawinowy", portion: "340 g", price: "36,00 zł", icon: "🍔", img: "burger-drwala.jpg" },
+      { cat: "Grill", name: "Kiełbasa z grilla", desc: "Tradycyjna kiełbasa grillowana podawana z musztardą, ketchupem i świeżym pieczywem", portion: "250 g", price: "22,00 zł", icon: "🔥", img: "kielbasa.jpg" },
+      { cat: "Przekąski", name: "Krążki cebulowe", desc: "Chrupiące krążki cebulowe w złocistej panierce z sosem czosnkowym", portion: "180 g", price: "15,00 zł", icon: "🧅", img: "krazki.jpg" },
+      { cat: "Przekąski", name: "Deska Przekąsek do Piwa", desc: "Krążki cebulowe, nuggetsy, frytki, kabanosy, ogórki kiszone i zestaw 3 sosów", portion: "650 g", price: "54,00 zł", icon: "🥨", img: "deska.jpg" },
+      { cat: "Przekąski", name: "Nachosy z sosem serowym", desc: "Chrupiące nachosy kukurydziane z ciepłym sosem serowym i jalapeño", portion: "200 g", price: "19,00 zł", icon: "🧀", img: "nachosy.jpg" },
+      { cat: "Piwo lane", name: "TYSKIE Piwo Jasne Pełne (lane)", desc: "Zimne, świeże piwo beczkowe o łagodnej goryczce i gęstej pianie", portion: "500 ml", price: "11,00 zł", icon: "🍺", img: "tyskie-500.jpg" },
+      { cat: "Piwo lane", name: "TYSKIE Piwo Jasne Pełne (małe)", desc: "Zimne piwo lane z kija w mniejszej szklance", portion: "300 ml", price: "10,00 zł", icon: "🍺", img: "tyskie-300.jpg" },
+      { cat: "Napoje zimne", name: "Cola / Sprite / Fanta", desc: "Schłodzony napój gazowany z plasterkiem cytryny", portion: "250 ml", price: "10,00 zł", icon: "🥤", img: "napoje.jpg" },
+      { cat: "Napoje zimne", name: "Woda mineralna", desc: "Woda niegazowana lub gazowana", portion: "500 ml", price: "7,00 zł", icon: "💧", img: "woda.jpg" },
+      { cat: "Napoje zimne", name: "Sok Tarczyn", desc: "Jabłko, pomarańcz, multiwitamina, czarna porzeczka", portion: "500 ml", price: "8,00 zł", icon: "🧃", img: "sok.jpg" },
+      { cat: "Napoje bezalkoholowe", name: "Piwo bezalkoholowe 0%", desc: "Orzeźwiające piwo jasne lub pszeniczne 0,0% alk., podawane schłodzone", portion: "500 ml", price: "13,00 zł", icon: "🍻", img: "piwo-0.jpg" },
+      { cat: "Napoje bezalkoholowe", name: "Radler bezalkoholowy 0%", desc: "Lekki napój na bazie piwa 0% i naturalnej lemoniady cytrynowej", portion: "500 ml", price: "14,00 zł", icon: "🍋", img: "radler-0.jpg" }
+    ];
+
+    const menuGrid = document.getElementById('menuGrid');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const modal = document.getElementById('productModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    const menuToggle = document.getElementById('menuToggle');
+    const navList = document.getElementById('navList');
+
+    let currentCategory = 'all';
+
+    // Menu mobilne
+    menuToggle.addEventListener('click', () => {
+      navList.classList.toggle('active');
+    });
+
+    navList.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => navList.classList.remove('active'));
+    });
+
+    // Renderowanie kart menu
+    function renderMenu() {
+      menuGrid.innerHTML = '';
+      const filtered = menuData.filter(item => currentCategory === 'all' || item.cat === currentCategory);
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <span class="dish-category">${item.cat}</span>
+              <span class="dish-portion">${item.portion}</span>
+            </div>
+            <div class="card-header">
+              <h3 class="dish-name">${item.name}</h3>
+              <span class="dish-price">${item.price}</span>
+            </div>
+            <p class="dish-desc">${item.desc}</p>
+          </div>
+          <span class="click-hint">👁️ Kliknij, aby zobaczyć zdjęcie</span>
+        `;
+        card.addEventListener('click', () => openModal(item));
+        menuGrid.appendChild(card);
+      });
+    }
+
+    // Obsługa filtrów kategorii
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentCategory = btn.dataset.cat;
+        renderMenu();
+      });
+    });
+
+    // Obsługa modalu z podglądem zdjęcia
+    function openModal(item) {
+      const modalImg = document.getElementById('modalImg');
+      const modalFallback = document.getElementById('modalFallback');
+
+      modalImg.style.display = 'block';
+      modalFallback.style.display = 'none';
+      modalImg.src = item.img;
+      modalImg.alt = item.name;
+
+      document.getElementById('modalIcon').textContent = item.icon;
+      document.getElementById('modalCategory').textContent = item.cat;
+      document.getElementById('modalPortion').textContent = item.portion;
+      document.getElementById('modalTitle').textContent = item.name;
+      document.getElementById('modalPrice').textContent = item.price;
+      document.getElementById('modalDesc').textContent = item.desc;
+
+      modal.classList.add('open');
+    }
+
+    closeModalBtn.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') modal.classList.remove('open');
+    });
+
+    renderMenu();
+  </script>
+</body>
+</html>
