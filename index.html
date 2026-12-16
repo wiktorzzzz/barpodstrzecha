@@ -673,9 +673,17 @@
   <script>
     // Dane menu – pole "img" wskazuje nazwę pliku zdjęcia w tym samym folderze (np. "img/zapiekanka.jpg")
     const menuData = [
-      { cat: "Zapiekanki", name: "Zapiekanka Klasyczna", desc: "Chrupiąca bagietka z pieczarkami, serem żółtym i sosem czosnkowym lub ketchupem", portion: "350 g", price: "18,00 zł", img: "zapiekanka-klasyczna.jpg" },
-      { cat: "Zapiekanki", name: "Zapiekanka Firmowa", desc: "Bagietka z pieczarkami, serem, szynką, boczkiem, cebulką prażoną i ogórkiem kiszonym", portion: "420 g", price: "24,00 zł", img: "zapiekanka-firmowa.jpg" },
-      { cat: "Zapiekanki", name: "Zapiekanka Góralska", desc: "Zapiekanka z oscypkiem, boczkiem, żurawiną i serem mozzarella", portion: "400 g", price: "25,00 zł", img: "zapiekanka-goralska.jpg" },
+      { cat: "Zapiekanki", name: "PRL", desc: "Sos, pieczarki, ser", price: "20,00 zł", img: "zapiekanka-prl.jpg" },
+      { cat: "Zapiekanki", name: "Strzecha", desc: "Sos, pieczarki, ogórek, ser, szynka", price: "24,00 zł", img: "zapiekanka-strzecha.jpg" },
+      { cat: "Zapiekanki", name: "Mocny Żuber", desc: "Sos, pieczarki, ser, salami lub szynka, szczypiorek", price: "24,00 zł", img: "zapiekanka-mocny-zuber.jpg" },
+      { cat: "Zapiekanki", name: "Kinder", desc: "Sos, ser, szynka", price: "18,00 zł", img: "zapiekanka-kinder.jpg" },
+      { cat: "Zapiekanki", name: "Chicken", desc: "Sos, ser, kurczak, szynka", price: "23,00 zł", img: "zapiekanka-chicken.jpg" },
+      { cat: "Zapiekanki", name: "Extra Buła", desc: "Sos, 4 własne składniki", price: "27,00 zł", img: "zapiekanka-extra-bula.jpg" },
+      { cat: "Zapiekanki", name: "Bekon", desc: "Sos, boczek, cebula, ser", price: "24,00 zł", img: "zapiekanka-bekon.jpg" },
+      { cat: "Zapiekanki", name: "Serowa", desc: "Sos, ser mozzarella, ser pleśniowy, ser camembert, rukola", price: "25,00 zł", img: "zapiekanka-serowa.jpg" },
+      { cat: "Zapiekanki", name: "Bawarska", desc: "Sos, boczek, ser, pieczarki, salami, papryczki jalapeño", price: "26,00 zł", img: "zapiekanka-bawarska.jpg" },
+      { cat: "Zapiekanki", name: "Na Lekko", desc: "Sos, rukola, pieczarki, pomidor, kukurydza", price: "24,00 zł", img: "zapiekanka-na-lekko.jpg" },
+      { cat: "Zapiekanki", name: "Wiejski Raj", desc: "Sos, ser, ogórek, kiełbasa, kabanosy, pieczarki, pomidor, kukurydza", price: "28,00 zł", img: "zapiekanka-wiejski-raj.jpg" },
       { cat: "Burgery", name: "Burger Klasyczny", desc: "100% wołowina w bułce maślanej z sałatą, pomidorem, ogórkiem konserwowym i sosem firmowym", portion: "280 g", price: "29,00 zł", img: "burger-klasyczny.jpg" },
       { cat: "Burgery", name: "Cheeseburger Pod Strzechą", desc: "Soczysta wołowina z podwójnym cheddarem, chrupiącym boczkiem, czerwoną cebulą i sosem BBQ", portion: "320 g", price: "33,00 zł", img: "cheeseburger.jpg" },
       { cat: "Burgery", name: "Burger Drwala", desc: "Wołowina, panierowany ser camembert, boczek, rukola i sos żurawinowy", portion: "340 g", price: "36,00 zł", img: "burger-drwala.jpg" },
@@ -738,7 +746,7 @@
               <div class="card-body">
                 <div class="card-top">
                   <span class="dish-category">${item.cat}</span>
-                  <span class="dish-portion">${item.portion}</span>
+                  ${item.portion ? `<span class="dish-portion">${item.portion}</span>` : ''}
                 </div>
                 <div class="card-header">
                   <h3 class="dish-name">${item.name}</h3>
@@ -780,7 +788,7 @@
 
       document.getElementById('modalIcon').innerHTML = svgIcon(catIcons[item.cat] || 'utensils');
       document.getElementById('modalCategory').textContent = item.cat;
-      document.getElementById('modalPortion').textContent = item.portion;
+      document.getElementById('modalPortion').textContent = item.portion || '';
       document.getElementById('modalTitle').textContent = item.name;
       document.getElementById('modalPrice').textContent = item.price;
       document.getElementById('modalDesc').textContent = item.desc;
