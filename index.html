@@ -569,6 +569,7 @@
           <button type="button" class="filter-btn" data-cat="Grill" aria-pressed="false">Grill</button>
           <button type="button" class="filter-btn" data-cat="Przekąski" aria-pressed="false">Przekąski</button>
           <button type="button" class="filter-btn" data-cat="Napoje zimne" aria-pressed="false">Napoje zimne</button>
+          <button type="button" class="filter-btn" data-cat="Piwa" aria-pressed="false">Piwa</button>
           <button type="button" class="filter-btn" data-cat="Napoje bezalkoholowe" aria-pressed="false">Napoje bezalkoholowe</button>
         </div>
 
@@ -705,13 +706,24 @@
       { cat: "Napoje zimne", name: "Woda mineralna", desc: "Woda niegazowana lub gazowana", price: "6,00 zł", img: "woda.jpg" },
       { cat: "Napoje zimne", name: "Sok Tarczyn", desc: "Jabłko, pomarańcza, czarna porzeczka", price: "6,00 zł", img: "sok.jpg" },
       { cat: "Napoje zimne", name: "Tymbark", desc: "Jabłko–mięta, jabłko–wiśnia", price: "6,00 zł", img: "tymbark.jpg" },
-      { cat: "Napoje bezalkoholowe", name: "Piwo bezalkoholowe 0%", desc: "Orzeźwiające piwo jasne lub pszeniczne 0,0% alk., podawane schłodzone", portion: "500 ml", price: "13,00 zł", img: "piwo-0.jpg" },
-      { cat: "Napoje bezalkoholowe", name: "Radler bezalkoholowy 0%", desc: "Lekki napój na bazie piwa 0% i naturalnej lemoniady cytrynowej", portion: "500 ml", price: "14,00 zł", img: "radler-0.jpg" }
+      { cat: "Piwa", name: "Piwo lane", desc: "Piwo z kranu, podawane schłodzone", portion: "500 ml", price: "11,00 zł", img: "piwo-lane.jpg" },
+      { cat: "Piwa", name: "Piwo lane małe", desc: "Piwo z kranu, podawane schłodzone", portion: "330 ml", price: "10,00 zł", img: "piwo-lane.jpg" },
+      { cat: "Piwa", name: "Książęce Pszeniczne", desc: "Piwo pszeniczne w butelce", price: "11,00 zł", img: "ksiazece.jpg" },
+      { cat: "Piwa", name: "Żywiec", desc: "Piwo jasne w butelce", price: "11,00 zł", img: "zywiec.jpg" },
+      { cat: "Piwa", name: "Tyskie", desc: "Piwo jasne w butelce", price: "11,00 zł", img: "tyskie.jpg" },
+      { cat: "Piwa", name: "Lech", desc: "Piwo jasne w butelce", price: "11,00 zł", img: "lech.jpg" },
+      { cat: "Piwa", name: "Żubr", desc: "Piwo jasne w butelce", price: "11,00 zł", img: "zubr.jpg" },
+      { cat: "Piwa", name: "Desperados", desc: "Piwo smakowe z nutą tequili", price: "11,00 zł", img: "desperados.jpg" },
+      { cat: "Piwa", name: "Jack Watermelon Margarita", desc: "Piwo smakowe, arbuz i margarita", price: "11,00 zł", img: "jack.jpg" },
+      { cat: "Napoje bezalkoholowe", name: "Żywiec 0.0", desc: "Piwo bezalkoholowe w butelce", price: "11,00 zł", img: "zywiec-0.jpg" },
+      { cat: "Napoje bezalkoholowe", name: "Tyskie 0.0", desc: "Piwo bezalkoholowe w butelce", price: "11,00 zł", img: "tyskie-0.jpg" },
+      { cat: "Napoje bezalkoholowe", name: "Heineken 0.0", desc: "Piwo bezalkoholowe w butelce", price: "11,00 zł", img: "heineken-0.jpg" },
+      { cat: "Napoje bezalkoholowe", name: "Lech Free 0.0 limonka", desc: "Piwo bezalkoholowe z nutą limonki", price: "11,00 zł", img: "lech-free.jpg" }
     ];
 
     const catIcons = {
       all: 'grid', Zapiekanki: 'sandwich', Burgery: 'burger', Grill: 'flame',
-      'Przekąski': 'cookie', 'Piwo lane': 'beer', 'Napoje zimne': 'cup', 'Napoje bezalkoholowe': 'leaf'
+      'Przekąski': 'cookie', 'Piwo lane': 'beer', 'Piwa': 'beer', 'Napoje zimne': 'cup', 'Napoje bezalkoholowe': 'leaf'
     };
     const svgIcon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
