@@ -10,6 +10,10 @@
   <meta property="og:title" content="Bar Pod Strzechą – Ogródek Piwny • Sosnowiec">
   <meta property="og:description" content="Zapraszamy na zapiekanki, burgery, dania z grilla i zimne piwo w przyjaznej atmosferze naszego ogródka piwnego.">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="pl_PL">
+  <meta property="og:image" content="https://barpodstrzecha.productionweb.workers.dev/baner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233e2723'/%3E%3Cpath d='M10 34 32 14l22 20v4H10z' fill='%23d4a373'/%3E%3Cpath d='M16 38h32v12H16z' fill='%232e5a44'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -294,7 +298,8 @@
     .dish-portion { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
 
     .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.5rem; }
-    .dish-name { font-size: var(--fs-h3); overflow-wrap: anywhere; }
+    .dish-name { display: block; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; line-height: 1.2; color: var(--wood-dark); font-size: var(--fs-h3); overflow-wrap: anywhere; }
+    .card-body, .dish-desc, .dish-note { display: block; }
     .dish-price { font-size: 1.1rem; font-weight: 700; color: var(--accent-green); white-space: nowrap; }
     .dish-desc { font-size: var(--fs-small); color: var(--text-muted); max-width: 65ch; }
 
@@ -541,15 +546,15 @@
 
         <div class="gallery-grid">
           <figure class="gallery-item">
-            <img src="galeria1.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Ogródek piwny Bar Pod Strzechą" onerror="this.style.display='none'">
+            <img src="galeria1.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Ogródek piwny Bar Pod Strzechą" onerror="this.closest('figure').hidden=true">
             <figcaption class="gallery-caption">Przestronny ogródek piwny</figcaption>
           </figure>
           <figure class="gallery-item">
-            <img src="galeria2.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Dania z grilla i zapiekanki" onerror="this.style.display='none'">
+            <img src="galeria2.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Dania z grilla i zapiekanki" onerror="this.closest('figure').hidden=true">
             <figcaption class="gallery-caption">Świeże zapiekanki, burgery i grill</figcaption>
           </figure>
           <figure class="gallery-item">
-            <img src="galeria3.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Wieczorny klimat Baru Pod Strzechą" onerror="this.style.display='none'">
+            <img src="galeria3.jpg" width="800" height="600" loading="lazy" decoding="async" alt="Wieczorny klimat Baru Pod Strzechą" onerror="this.closest('figure').hidden=true">
             <figcaption class="gallery-caption">Przyjazna atmosfera w Sosnowcu</figcaption>
           </figure>
         </div>
@@ -771,21 +776,21 @@
           card.className = 'menu-card';
           card.setAttribute('aria-label', `${item.name}, ${item.price}. Pokaż szczegóły`);
           card.innerHTML = `
-            <div class="card-main">
+            <span class="card-main">
               <span class="dish-icon">${svgIcon(catIcons[item.cat] || 'utensils')}</span>
-              <div class="card-body">
-                <div class="card-top">
+              <span class="card-body">
+                <span class="card-top">
                   <span class="dish-category">${item.cat}</span>
                   ${item.portion ? `<span class="dish-portion">${item.portion}</span>` : ''}
-                </div>
-                <div class="card-header">
-                  <h3 class="dish-name">${item.name}</h3>
+                </span>
+                <span class="card-header">
+                  <span class="dish-name">${item.name}</span>
                   <span class="dish-price">${item.price}</span>
-                </div>
-                <p class="dish-desc">${item.desc}</p>
-              </div>
-            </div>
-            ${item.note ? `<p class="dish-note">* ${item.note}</p>` : ''}
+                </span>
+                <span class="dish-desc">${item.desc}</span>
+              </span>
+            </span>
+            ${item.note ? `<span class="dish-note">* ${item.note}</span>` : ''}
             <span class="click-hint">${svgIcon('eye')} Kliknij, aby zobaczyć zdjęcie</span>
           `;
           card.addEventListener('click', () => openModal(item));
