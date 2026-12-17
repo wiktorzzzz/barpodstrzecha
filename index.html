@@ -14,6 +14,28 @@
   <meta property="og:image" content="https://barpodstrzecha.productionweb.workers.dev/baner.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233e2723'/%3E%3Cpath d='M10 34 32 14l22 20v4H10z' fill='%23d4a373'/%3E%3Cpath d='M16 38h32v12H16z' fill='%232e5a44'/%3E%3C/svg%3E">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BarOrPub",
+    "name": "Bar Pod Strzechą",
+    "description": "Ogródek piwny w Sosnowcu: zapiekanki, burgery, grill, piwo lane i transmisje sportowe.",
+    "url": "https://barpodstrzecha.productionweb.workers.dev/",
+    "image": "https://barpodstrzecha.productionweb.workers.dev/baner.jpg",
+    "telephone": "+48882435994",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "ul. Stefana Kisielewskiego 44",
+      "postalCode": "41-200",
+      "addressLocality": "Sosnowiec",
+      "addressCountry": "PL"
+    },
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Tuesday", "opens": "15:00", "closes": "22:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "13:00", "closes": "22:00" }
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,6 +237,14 @@
     }
     .btn-primary { background: var(--accent-green); color: #fff; box-shadow: 0 6px 20px rgba(46, 90, 68, 0.4); }
     .btn-call { background: var(--accent-gold); color: var(--wood-darker); gap: 0.5rem; box-shadow: 0 6px 20px rgba(212, 163, 115, 0.35); }
+    .btn-route { align-self: flex-start; }
+    .open-status {
+      display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0 0.25rem;
+      padding: 0.35rem 1rem; border-radius: var(--radius-pill);
+      background: rgba(0, 0, 0, 0.35); color: #fff; font-size: var(--fs-small); font-weight: 600;
+    }
+    .open-status::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #e57373; }
+    .open-status.is-open::before { background: #66d17a; }
     .btn-outline { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: var(--accent-gold); backdrop-filter: blur(4px); }
     .btn:active { transform: scale(0.97); }
 
@@ -526,6 +556,7 @@
     <section id="strona-glowna" class="hero" aria-labelledby="hero-title">
       <div class="hero-content">
         <span class="hero-badge">Ogródek Piwny • Sosnowiec</span>
+        <div class="open-status" id="openStatus" role="status" aria-live="polite" hidden></div>
         <h1 id="hero-title">Bar Pod Strzechą</h1>
         <p>Swojski klimat, chrupiące zapiekanki, soczyste burgery, dania z grilla oraz zimne piwo w przestronnym ogródku z drewnianymi ławami.</p>
         <div class="hero-buttons">
@@ -639,6 +670,8 @@
                 <a href="tel:+48882435994">+48 882 435 994</a>
               </div>
             </div>
+
+            <a class="btn btn-primary btn-route" href="https://www.google.com/maps/dir/?api=1&destination=ul.%20Stefana%20Kisielewskiego%2044%2C%2041-200%20Sosnowiec" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Wyznacz trasę</a>
           </div>
 
           <div class="map-container" id="mapa">
@@ -858,6 +891,39 @@
         if (mainNav.classList.contains('open')) { setNav(false); menuToggle.focus(); }
       }
     });
+
+    // Status otwarcia (czas Polski)
+    const openingHours = { 0: [13, 22], 1: null, 2: [15, 22], 3: [13, 22], 4: [13, 22], 5: [13, 22], 6: [13, 22] };
+    const dayNames = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+
+    function updateOpenStatus() {
+      const el = document.getElementById('openStatus');
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Warsaw', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(new Date());
+      const get = type => parts.find(p => p.type === type).value;
+      const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+      const hour = parseInt(get('hour'), 10) % 24 + parseInt(get('minute'), 10) / 60;
+      const today = openingHours[day];
+
+      let text, open = false;
+      if (today && hour >= today[0] && hour < today[1]) {
+        text = `Otwarte teraz · do ${today[1]}:00`;
+        open = true;
+      } else {
+        let offset = today && hour < today[0] ? 0 : 1;
+        while (!openingHours[(day + offset) % 7]) offset++;
+        const next = openingHours[(day + offset) % 7];
+        const when = offset === 0 ? 'dziś' : offset === 1 ? 'jutro' : dayNames[(day + offset) % 7];
+        text = `Zamknięte · otwieramy ${when} o ${next[0]}:00`;
+      }
+      el.textContent = text;
+      el.classList.toggle('is-open', open);
+      el.hidden = false;
+    }
+
+    updateOpenStatus();
+    setInterval(updateOpenStatus, 60000);
 
     renderMenu();
   </script>
