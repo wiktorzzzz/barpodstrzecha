@@ -430,6 +430,32 @@ section { padding-block: var(--space-section); }
   .info-row a:hover { color: var(--accent-green); }
 }
 
+/* ===== NAPIS Z DESEK ===== */
+.hero h1 { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-shadow: none; }
+.plank {
+  position: relative; display: block; width: fit-content; max-width: 100%;
+  padding: 0.12em 0.7em 0.16em; border-radius: 4px;
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 800; line-height: 1.1;
+  color: #fff3dc; letter-spacing: 0.02em;
+  text-shadow: 0 2px 0 #2b1a17, 0 4px 8px rgba(0, 0, 0, 0.55);
+  background:
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.09) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(88deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 14px),
+    linear-gradient(180deg, #7a5230 0%, #6b4526 48%, #55371d 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 220, 170, 0.28), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+.plank::before, .plank::after {
+  content: ""; position: absolute; top: 50%; width: 0.2em; height: 0.2em; margin-top: -0.1em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d9d9d9, #5a5a5a 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.plank::before { left: 0.25em; }
+.plank::after { right: 0.25em; }
+.plank-1 { transform: rotate(-1.5deg); }
+.plank-2 { transform: rotate(1deg); margin-left: 1.2em; background-color: #6b4526; }
+.plank-3 { transform: rotate(-0.8deg); }
+@media (max-width: 380px) { .plank { padding-inline: 0.5em; } }
+
 /* ===== TELEFONY W POZIOMIE ===== */
 @media (orientation: landscape) and (max-height: 500px) {
   .hero { min-height: auto; padding-block: 2.5rem; }
