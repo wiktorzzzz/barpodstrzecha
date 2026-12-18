@@ -60,7 +60,6 @@ body {
 
 @media (max-width: 639px) {
   .hero { min-height: calc(100svh - var(--header-h)); }
-  .category-filters { position: sticky; top: var(--header-h); z-index: 50; background: var(--bg-cream); }
 }
 
 body.no-scroll { overflow: hidden; }
@@ -253,6 +252,7 @@ section { padding-block: var(--space-section); }
 .category-filters {
   display: flex; gap: 0.6rem; margin: 0 calc(var(--gutter) * -1) var(--space-4);
   padding: 0.25rem var(--gutter) 0.75rem;
+  position: sticky; top: var(--header-h); z-index: 50; background: var(--bg-cream);
   overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
 }
 .category-filters::-webkit-scrollbar { display: none; }
