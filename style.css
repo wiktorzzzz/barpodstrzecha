@@ -459,8 +459,8 @@ section { padding-block: var(--space-section); }
 }
 .plank::before { left: 0.45em; }
 .plank::after { right: 0.45em; }
-@media (max-width: 639px) { .plank { font-size: clamp(1.5rem, 7.4vw, 2.6rem); padding-inline: 1.1em; } }
 .plank { font-size: clamp(1.3rem, 6vw, 3.25rem); white-space: nowrap; padding: 0.3em 1.3em; transform: none; line-height: 1; }
+@media (max-width: 639px) { .plank { font-size: clamp(1.4rem, 7.8vw, 3rem); padding: 0.4em 0.9em; } }
 
 /* ===== TELEFONY W POZIOMIE ===== */
 @media (orientation: landscape) and (max-height: 500px) {
