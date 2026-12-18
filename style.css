@@ -185,7 +185,7 @@ section { padding-block: var(--space-section); }
 .hero-content { max-width: 52rem; animation: fadeSlideUp 0.9s ease-out both; }
 
 .hero-badge {
-  display: inline-block; margin-bottom: var(--space-3);
+  display: inline-block; vertical-align: middle; margin: 0;
   padding: 0.5rem 1.25rem; border-radius: var(--radius-pill);
   background: rgba(46, 90, 68, 0.92); border: 1px solid rgba(212, 163, 115, 0.5);
   color: #f8eedf; font-size: var(--fs-small); font-weight: 600;
@@ -212,7 +212,7 @@ section { padding-block: var(--space-section); }
 .btn-call { background: var(--accent-gold); color: var(--wood-darker); gap: 0.5rem; box-shadow: 0 6px 20px rgba(212, 163, 115, 0.35); }
 .btn-route { align-self: flex-start; }
 .open-status {
-  display: inline-flex; align-items: center; gap: 0.5rem; margin: 0.75rem 0 0.25rem;
+  display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; vertical-align: middle;
   padding: 0.35rem 1rem; border-radius: var(--radius-pill);
   background: rgba(0, 0, 0, 0.35); color: #fff; font-size: var(--fs-small); font-weight: 600;
 }
@@ -431,7 +431,7 @@ section { padding-block: var(--space-section); }
 }
 
 /* ===== NAPIS Z DESEK ===== */
-.hero h1 { display: flex; justify-content: center; margin-bottom: var(--space-4); text-shadow: none; }
+.hero h1 { display: flex; justify-content: center; margin-block: var(--space-3); text-shadow: none; }
 .plank {
   position: relative; display: block; width: fit-content; max-width: 100%;
   border-radius: 3px;
