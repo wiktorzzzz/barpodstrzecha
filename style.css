@@ -434,8 +434,8 @@ section { padding-block: var(--space-section); }
 .hero h1 { display: flex; justify-content: center; margin-bottom: var(--space-4); text-shadow: none; }
 .plank {
   position: relative; display: block; width: fit-content; max-width: 100%;
-  padding: 0.12em 0.7em 0.16em; border-radius: 4px;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 800; line-height: 1.1;
+  border-radius: 3px;
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 800;
   color: #fff3dc; letter-spacing: 0.02em;
   text-shadow: 0 2px 0 #2b1a17, 0 4px 8px rgba(0, 0, 0, 0.55);
   background:
@@ -445,13 +445,13 @@ section { padding-block: var(--space-section); }
   box-shadow: inset 0 2px 0 rgba(255, 220, 170, 0.28), inset 0 -3px 0 rgba(0, 0, 0, 0.35), 0 6px 14px rgba(0, 0, 0, 0.5);
 }
 .plank::before, .plank::after {
-  content: ""; position: absolute; top: 50%; width: 0.2em; height: 0.2em; margin-top: -0.1em; border-radius: 50%;
+  content: ""; position: absolute; top: 50%; width: 0.16em; height: 0.16em; margin-top: -0.08em; border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #d9d9d9, #5a5a5a 70%);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
-.plank::before { left: 0.25em; }
-.plank::after { right: 0.25em; }
-.plank { font-size: clamp(1.5rem, 7.2vw, 4.25rem); white-space: nowrap; padding: 0.14em 0.8em 0.18em; transform: rotate(-1deg); }
+.plank::before { left: 0.45em; }
+.plank::after { right: 0.45em; }
+.plank { font-size: clamp(1.3rem, 6vw, 3.25rem); white-space: nowrap; padding: 0.3em 1.3em; transform: none; line-height: 1; }
 
 /* ===== TELEFONY W POZIOMIE ===== */
 @media (orientation: landscape) and (max-height: 500px) {
