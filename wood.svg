@@ -1,29 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="200" viewBox="0 0 900 200" preserveAspectRatio="none">
 <defs>
-<filter id="grain" x="0" y="0" width="100%" height="100%">
-<feTurbulence type="fractalNoise" baseFrequency="0.004 0.22" numOctaves="4" seed="7" result="n"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0.30  0 0 0 0 0.17  0 0 0 0 0.07  0 0 0 -2.2 1.35" result="dark"/>
+<filter id="wave" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.05 0.004" numOctaves="5" seed="11" result="g"/>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.20  0 0 0 0 0.09  2.6 0 0 0 -0.55" result="dark"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="4" result="w"/>
+<feDisplacementMap in="dark" in2="w" scale="26" xChannelSelector="R" yChannelSelector="G"/>
 </filter>
-<filter id="fine" x="0" y="0" width="100%" height="100%">
-<feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="2" seed="3"/>
-<feColorMatrix type="matrix" values="0 0 0 0 0.25  0 0 0 0 0.13  0 0 0 0 0.05  0 0 0 -1.6 0.95"/>
+<filter id="lite" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.03 0.006" numOctaves="4" seed="21" result="g"/>
+<feColorMatrix in="g" type="matrix" values="0 0 0 0 0.86  0 0 0 0 0.52  0 0 0 0 0.18  0 2.2 0 0 -0.7" result="l"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="4" result="w"/>
+<feDisplacementMap in="l" in2="w" scale="30" xChannelSelector="R" yChannelSelector="G"/>
 </filter>
-<radialGradient id="knot" cx="50%" cy="50%" r="50%">
-<stop offset="0" stop-color="#2e1707" stop-opacity=".85"/>
-<stop offset=".45" stop-color="#4a2a10" stop-opacity=".6"/>
-<stop offset="1" stop-color="#6b4220" stop-opacity="0"/>
+<filter id="crack" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.02 0.0012" numOctaves="3" seed="8" result="c"/>
+<feColorMatrix in="c" type="matrix" values="0 0 0 0 0.07  0 0 0 0 0.04  0 0 0 0 0.02  9 0 0 0 -4.9" result="cc"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.01 0.03" numOctaves="2" seed="6" result="w"/>
+<feDisplacementMap in="cc" in2="w" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+<filter id="rough" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.6 0.08" numOctaves="2" seed="2"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.1  0 0 0 0 0.06  0 0 0 0 0.03  0 0 0 -1.4 0.8"/>
+</filter>
+<radialGradient id="ring" cx="50%" cy="50%" r="50%">
+<stop offset="0" stop-color="#2a1305"/><stop offset=".25" stop-color="#d9962f"/><stop offset=".45" stop-color="#6a3a14"/><stop offset=".65" stop-color="#e0a345"/><stop offset=".85" stop-color="#8a4f1e"/><stop offset="1" stop-color="#8a4f1e" stop-opacity="0"/>
 </radialGradient>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0" stop-color="#fff" stop-opacity=".16"/>
-<stop offset=".5" stop-color="#fff" stop-opacity="0"/>
-<stop offset="1" stop-color="#000" stop-opacity=".3"/>
+<stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/>
 </linearGradient>
 </defs>
-<rect width="900" height="200" fill="#a8733f"/>
-<rect width="900" height="200" filter="url(#grain)" opacity=".75"/>
-<rect width="900" height="200" filter="url(#fine)" opacity=".45"/>
-<ellipse cx="170" cy="62" rx="22" ry="12" fill="url(#knot)"/>
-<ellipse cx="170" cy="62" rx="46" ry="5" fill="#2e1707" opacity=".08"/>
-<ellipse cx="700" cy="148" rx="18" ry="10" fill="url(#knot)"/>
+<rect width="900" height="200" fill="#5a3418"/>
+<rect width="900" height="200" filter="url(#lite)" opacity=".5"/>
+<rect width="900" height="200" filter="url(#wave)" opacity="1"/>
+<rect width="900" height="200" filter="url(#rough)" opacity=".5"/>
+<rect width="900" height="200" filter="url(#crack)"/>
 <rect width="900" height="200" fill="url(#shade)"/>
 </svg>
