@@ -59,7 +59,10 @@ body {
 }
 
 @media (max-width: 639px) {
-  .hero { min-height: calc(100svh - var(--header-h)); }
+  .hero { min-height: calc(100svh - var(--header-h) - env(safe-area-inset-top)); }
+  @supports (height: 100dvh) {
+    .hero { min-height: calc(100dvh - var(--header-h) - env(safe-area-inset-top)); }
+  }
 }
 
 body.no-scroll { overflow: hidden; }
