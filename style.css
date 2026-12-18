@@ -431,7 +431,7 @@ section { padding-block: var(--space-section); }
 }
 
 /* ===== NAPIS Z DESEK ===== */
-.hero h1 { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-shadow: none; }
+.hero h1 { display: flex; justify-content: center; margin-bottom: var(--space-4); text-shadow: none; }
 .plank {
   position: relative; display: block; width: fit-content; max-width: 100%;
   padding: 0.12em 0.7em 0.16em; border-radius: 4px;
@@ -451,10 +451,7 @@ section { padding-block: var(--space-section); }
 }
 .plank::before { left: 0.25em; }
 .plank::after { right: 0.25em; }
-.plank-1 { transform: rotate(-1.5deg); }
-.plank-2 { transform: rotate(1deg); margin-left: 1.2em; background-color: #6b4526; }
-.plank-3 { transform: rotate(-0.8deg); }
-@media (max-width: 380px) { .plank { padding-inline: 0.5em; } }
+.plank { font-size: clamp(1.5rem, 7.2vw, 4.25rem); white-space: nowrap; padding: 0.14em 0.8em 0.18em; transform: rotate(-1deg); }
 
 /* ===== TELEFONY W POZIOMIE ===== */
 @media (orientation: landscape) and (max-height: 500px) {
