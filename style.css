@@ -60,26 +60,7 @@ body {
 
 @media (max-width: 639px) {
   .hero { min-height: calc(100svh - var(--header-h)); }
-  body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .category-filters { position: sticky; top: var(--header-h); z-index: 50; background: var(--bg-cream); }
-  .hero-buttons .btn-call, .hero-buttons .btn-outline { display: none; }
-  .action-bar {
-    position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    padding: 10px max(14px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
-    background: rgba(62, 39, 35, 0.96); box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.25);
-  }
-  .action-bar a {
-    display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-    min-height: 52px; border-radius: 999px; font-weight: 700; text-decoration: none;
-  }
-  .ab-call { background: var(--accent-gold); color: var(--wood-dark); }
-  .ab-route { background: var(--accent-green); color: #fff; }
-  body.no-scroll .action-bar { display: none; }
-}
-
-@media (min-width: 640px) {
-  .action-bar { display: none; }
 }
 
 body.no-scroll { overflow: hidden; }
