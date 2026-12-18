@@ -43,6 +43,7 @@
 html {
   scroll-behavior: smooth;
   background: var(--wood-dark);
+  overscroll-behavior-y: none;
   scroll-padding-top: var(--header-h);
   -webkit-text-size-adjust: 100%;
 }
@@ -116,9 +117,7 @@ section { padding-block: var(--space-section); }
 .site-header {
   position: sticky; top: 0; z-index: 1000;
   padding-top: env(safe-area-inset-top);
-  background: rgba(46, 30, 27, 0.92);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: #2e1e1b;
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.2);
 }
 
