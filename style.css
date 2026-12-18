@@ -62,6 +62,7 @@ body {
   .hero { min-height: calc(100svh - var(--header-h)); }
   body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
   .category-filters { position: sticky; top: var(--header-h); z-index: 50; background: var(--bg-cream); }
+  .hero-buttons .btn-call, .hero-buttons .btn-outline { display: none; }
   .action-bar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
     display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
