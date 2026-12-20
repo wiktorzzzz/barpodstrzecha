@@ -201,6 +201,7 @@
     wrap.appendChild(ice);
     hero.insertBefore(wrap, hero.firstChild);
     let nextFire = 150;
+    let fireBase = 500;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
     const spawnExtras = () => {
       for (let k = 0; k < 1 && wrap.querySelectorAll('[data-extra]').length < 40; k++) {
@@ -357,6 +358,7 @@
       maxLevel = 1;
       playing = false;
       nextFire = 150;
+      fireBase = 500;
       hideFire();
       hideIce();
       clearExtras();
@@ -493,7 +495,8 @@
       };
       let gain = 0;
       if (kind === 'fire') {
-        gain = award(100);
+        gain = award(fireBase);
+        fireBase *= 2;
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
@@ -507,7 +510,7 @@
           gain += g;
           setTimeout(() => s.pop.remove(), 950);
         });
-        say('🔥 Wybuch! +' + gain);
+        say('🔥 Wybuch! +' + gain + ' (następny ×2)');
       } else if (kind === 'ice') {
         gain = award(50);
         hideIce();
