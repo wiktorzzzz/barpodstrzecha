@@ -701,7 +701,7 @@ section { padding-block: var(--space-section); }
 .preloader-mug::after { display: none; }
 .preloader-name {
   font-family: 'Playfair Display', Georgia, serif; font-weight: 800; letter-spacing: 0.08em;
-  color: #fff1d9; font-size: 1.25rem; text-transform: uppercase;
+  color: #fff1d9; font-size: 0.85rem; text-transform: uppercase;
 }
 @keyframes mugFill { to { transform: scaleY(1); } }
 .preloader-name::after {
