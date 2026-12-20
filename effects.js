@@ -411,38 +411,43 @@
         endGame();
         return;
       }
-      const mult = 1 + Math.floor(streak / 5);
-      let gain = (parseInt(b.dataset.pts, 10) || 1) * mult;
+      // Każdy bąbelek (także zbity wybuchem) zwiększa serię; co 5 zbitych mnożnik rośnie o 1
+      const prevMult = 1 + Math.floor(streak / 5);
+      const award = (base) => {
+        const g = base * (1 + Math.floor(streak / 5));
+        streak++;
+        hits++;
+        score += g;
+        return g;
+      };
+      let gain = 0;
       if (kind === 'fire') {
-        gain = 100;
+        gain = award(100);
         hideFire();
         const wr = wrap.getBoundingClientRect();
-        let swept = 0;
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
           if (o === b || o === fire || o.dataset.kind === 'bomb') return;
           const r = o.getBoundingClientRect();
           if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
           if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
           const s = burst(o);
-          s.plus.textContent = '';
+          const g = award(parseInt(o.dataset.pts, 10) || 1);
+          s.plus.textContent = '+' + g;
+          gain += g;
           setTimeout(() => s.pop.remove(), 950);
-          swept++;
         });
-        gain += swept * 2;
         say('🔥 Wybuch! +' + gain);
-      }
-      if (kind === 'bonus') {
-        gain = 50;
+      } else if (kind === 'bonus') {
+        gain = award(50);
         wrap.classList.add('freeze');
         clearTimeout(freezeT);
         freezeT = setTimeout(() => wrap.classList.remove('freeze'), 3000);
         say('❄ Zamrożenie!');
+      } else {
+        gain = award(parseInt(b.dataset.pts, 10) || 1);
       }
       const prevLevel = level;
-      streak++;
-      hits++;
       maxStreak = Math.max(maxStreak, streak);
-      score += gain;
       level = 1 + Math.floor(score / 100);
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
@@ -454,7 +459,7 @@
       }
       showHud();
       if (level > prevLevel) say('Poziom ' + level + '! Szybciej ⚡');
-      else if (streak % 5 === 0) say(streak + ' z rzędu! ×' + (1 + Math.floor(streak / 5)));
+      else if (1 + Math.floor(streak / 5) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (1 + Math.floor(streak / 5)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
     });
