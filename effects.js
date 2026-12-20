@@ -287,7 +287,7 @@
       '<span class="hud-chip hud-score">' + ICON.star + '<b data-k="score">0</b></span>' +
       '<span class="hud-chip hud-combo">' + ICON.flame + '<b data-k="streak">0</b><em data-k="mult"></em></span>' +
       '<span class="hud-chip hud-level">' + ICON.zap + '<b data-k="level">1</b></span>' +
-      '<span class="hud-chip hud-best">' + ICON.trophy + '<b data-k="best">0</b></span>' +
+      '<span class="hud-chip hud-best" title="REKORD BĄBELKÓW">' + ICON.trophy + '<small class="hud-lbl">REKORD BĄBELKÓW</small><b data-k="best">0</b></span>' +
       '</div><div class="hud-bar"><i></i></div>';
     hero.appendChild(hud);
     const hudEl = (k) => hud.querySelector('[data-k="' + k + '"]');
@@ -346,7 +346,7 @@
         '<span>' + ICON.flame + 'Seria <b>' + maxStreak + '</b></span>' +
         '<span>' + ICON.zap + 'Poziom <b>' + maxLevel + '</b></span>' +
         '<span>' + ICON.target + 'Trafienia <b>' + hits + '</b></span></div>' +
-        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + (record ? 'Nowy rekord!' : (globalOk ? 'Rekord wszystkich: ' : 'Rekord: ') + best) + '</div>';
+        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + (record ? 'Nowy REKORD BĄBELKÓW: ' + best : 'REKORD BĄBELKÓW: ' + best) + '</div>';
       hud.className = 'pop-hud';
       result.className = 'pop-result show';
       document.documentElement.classList.add('game-show');
