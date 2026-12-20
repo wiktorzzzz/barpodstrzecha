@@ -125,6 +125,37 @@
       wrap.appendChild(b);
     }
     hero.insertBefore(wrap, hero.firstChild);
+    wrap.addEventListener('animationiteration', (e) => {
+      if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
+    });
+    wrap.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('.bubble');
+      if (!b || b.classList.contains('popped')) return;
+      const br = b.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      const size = br.width;
+      const pop = document.createElement('span');
+      pop.className = 'pop';
+      pop.style.setProperty('left', (br.left - wr.left + size / 2).toFixed(1) + 'px');
+      pop.style.setProperty('top', (br.top - wr.top + size / 2).toFixed(1) + 'px');
+      const ring = document.createElement('span');
+      ring.className = 'pop-ring';
+      ring.style.setProperty('--ps', Math.max(2.5, size / 5).toFixed(1));
+      pop.appendChild(ring);
+      const n = 7 + Math.round(size / 8);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.6;
+        const dist = size * 0.6 + 14 + Math.random() * 26;
+        const d = document.createElement('span');
+        d.className = 'pop-drop';
+        d.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(1) + 'px');
+        d.style.setProperty('--dy', (Math.sin(a) * dist + 8).toFixed(1) + 'px');
+        pop.appendChild(d);
+      }
+      wrap.appendChild(pop);
+      b.classList.add('popped');
+      if (navigator.vibrate) navigator.vibrate(12);
+      setTimeout(() => pop.remove(), 700);
+    });
     const setRise = () => wrap.style.setProperty('--rise', hero.offsetHeight + 'px');
     setRise();
     window.addEventListener('resize', setRise, { passive: true });
