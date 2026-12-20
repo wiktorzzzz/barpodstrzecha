@@ -1,4 +1,12 @@
 (() => {
+  // Wysokość nagłówka: pierwsza sekcja wypełnia dokładnie resztę ekranu
+  const siteHeader = document.querySelector('.site-header');
+  if (siteHeader) {
+    const setHeaderH = () => document.documentElement.style.setProperty('--header-real', siteHeader.offsetHeight + 'px');
+    setHeaderH();
+    window.addEventListener('resize', setHeaderH, { passive: true });
+    window.addEventListener('orientationchange', setHeaderH);
+  }
   // Blokada przybliżania: iOS (gesty), pinch, Ctrl+kółko, Ctrl +/-/0, podwójne dotknięcie
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((t) =>
     document.addEventListener(t, (e) => e.preventDefault(), { passive: false }));
