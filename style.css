@@ -970,3 +970,6 @@ html.game-lock .hero { touch-action: none; }
 /* Odbija się od krawędzi: poziomo lewo-prawo i pionowo dół-góra na przemian */
 @keyframes iceX { from { transform: translateX(0); } to { transform: translateX(var(--run)); } }
 @keyframes iceY { from { translate: 0 0; } to { translate: 0 calc(var(--rise, 100vh) * -1); } }
+/* Im mniej punktów, tym bardziej przezroczysty bąbelek (w grze) */
+.bubbles.playing .bubble.b-slow { filter: opacity(0.4); }
+.bubbles.playing .bubble.b-mid { filter: opacity(0.7); }
