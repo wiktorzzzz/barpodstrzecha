@@ -113,6 +113,7 @@
     wrap.className = 'bubbles';
     wrap.setAttribute('aria-hidden', 'true');
     const count = window.innerWidth < 640 ? 10 : window.innerWidth > 1400 ? 28 : 18;
+    const slowK = window.innerWidth < 640 ? 2 : 1;
     for (let i = 0; i < count; i++) {
       const b = document.createElement('span');
       b.className = 'bubble';
@@ -120,8 +121,8 @@
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
       b.style.setProperty('--s', s.toFixed(0) + 'px');
       const dur = 2.5 + Math.pow(Math.random(), 1.4) * 17;
-      b.style.setProperty('--d', dur.toFixed(1) + 's');
-      b.style.setProperty('--delay', (-Math.random() * dur).toFixed(1) + 's');
+      b.style.setProperty('--d', (dur * slowK).toFixed(1) + 's');
+      b.style.setProperty('--delay', (-Math.random() * dur * slowK).toFixed(1) + 's');
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
       wrap.appendChild(b);
     }
@@ -178,7 +179,7 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
-      const dur = parseFloat(b.style.getPropertyValue('--d')) || 10;
+      const dur = (parseFloat(b.style.getPropertyValue('--d')) || 10) / slowK;
       const mult = 1 + Math.floor(streak / 5);
       const gain = Math.max(1, Math.round(1 + (19.5 - dur) / 19.5 * 4)) * mult;
       streak++;
