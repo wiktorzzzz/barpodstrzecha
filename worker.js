@@ -49,8 +49,8 @@ export default {
       const nick = cleanName(name);
       const top = await readTop(env);
       const record = score > (top[0] ? top[0].s : 0);
-      if (record && nick.length < 2) return json({ error: 'name required' }, 400);
       if (top.length < TOP_N || score > top[top.length - 1].s) {
+        if (nick.length < 2) return json({ error: 'name required' }, 400);
         top.push({ s: score, n: nick });
         top.sort((a, b) => b.s - a.s);
         top.length = Math.min(top.length, TOP_N);
