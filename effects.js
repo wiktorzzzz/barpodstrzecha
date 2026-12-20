@@ -401,8 +401,9 @@
         mine = score;
         try { localStorage.setItem('bpsMine', String(mine)); } catch (err) { /* brak dostępu do pamięci */ }
       }
-      const needName = record && score > 0 && globalOk;
-      if (score > 0 && !needName && (record || top.length < 3 || score > top[top.length - 1].s)) sendRecord(score, getName());
+      const inTop = score > 0 && (top.length < 3 || score > top[top.length - 1].s);
+      const needName = inTop && globalOk;
+      if (score > 0 && !needName && inTop) sendRecord(score, getName());
       const finalScore = score;
       const gap = prevBest - score;
       const bestLine = record
@@ -419,7 +420,7 @@
         '<div class="res-mine">Twój najlepszy: <b>' + mine + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
         (newAch.length ? '<div class="res-ach">🏆 Nowe: ' + newAch.join(', ') + '</div>' : '') +
         '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
-        (needName ? '<form class="res-name" autocomplete="off"><label>Nowy rekord! Podaj ksywę, aby go zapisać</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz rekord</button><small class="res-err"></small></form>' : '') +
+        (needName ? '<form class="res-name" autocomplete="off"><label>' + (record ? 'Nowy rekord!' : 'TOP 3!') + ' Podaj ksywę, aby zapisać wynik</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz wynik</button><small class="res-err"></small></form>' : '') +
         '<div class="res-top"></div>' +
         '<button type="button" class="res-again"' + (needName ? ' hidden' : '') + '>Jeszcze raz</button>';
       renderTop();
@@ -442,7 +443,7 @@
           sendRecord(finalScore, nick).then((d) => {
             if (!d) { form.querySelector('button').disabled = false; err.textContent = 'Nie udało się zapisać, spróbuj ponownie'; return; }
             try { localStorage.setItem('bpsName', nick); } catch (e2) { /* brak dostępu do pamięci */ }
-            form.innerHTML = '<div class="res-saved">✔ Rekord zapisany jako <b>' + esc(nick) + '</b></div>';
+            form.innerHTML = '<div class="res-saved">✔ Zapisano jako <b>' + esc(nick) + '</b></div>';
             again.hidden = false;
             clearTimeout(hideT);
             hideT = setTimeout(() => { result.className = 'pop-result'; document.documentElement.classList.remove('game-show'); }, 15000);
