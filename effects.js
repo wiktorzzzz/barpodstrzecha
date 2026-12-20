@@ -168,7 +168,21 @@
       bm.style.setProperty('--delay', nb.style.getPropertyValue('--delay'));
       bm.style.setProperty('--sway', nb.style.getPropertyValue('--sway'));
     });
-    const fire = document.createElement('span');
+    const upAnim = (el) => el.getAnimations().find((an) => an.animationName === 'bubbleUp');
+    const regroupBombs = () => {
+      wrap.querySelectorAll('[data-kind=bomb]').forEach((bm) => {
+        const live = others.filter((o) => !o.classList.contains('popped') && parseFloat(getComputedStyle(o).opacity) > 0.3);
+        const nb = live[Math.floor(Math.random() * live.length)];
+        const ba = upAnim(bm), na = nb && upAnim(nb);
+        if (!nb || !ba || !na) return;
+        const nx = parseFloat(nb.style.getPropertyValue('--x')) + (Math.random() - 0.5) * 10;
+        bm.style.setProperty('--x', Math.min(96, Math.max(2, nx)).toFixed(1) + '%');
+        bm.style.setProperty('--gd', nb.style.getPropertyValue('--gd'));
+        bm.style.setProperty('--sway', nb.style.getPropertyValue('--sway'));
+        bm.style.setProperty('--delay', nb.style.getPropertyValue('--delay'));
+        ba.currentTime = na.currentTime;
+      });
+    };    const fire = document.createElement('span');
     fire.className = 'bubble b-fire';
     fire.dataset.kind = 'fire';
     fire.dataset.pts = '100';
@@ -408,6 +422,7 @@
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
     });
+    setInterval(() => { if (playing && !wrap.classList.contains('freeze')) regroupBombs(); }, 2000);
     const setRise = () => wrap.style.setProperty('--rise', hero.offsetHeight + 'px');
     setRise();
     window.addEventListener('resize', setRise, { passive: true });
