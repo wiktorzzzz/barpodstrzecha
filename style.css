@@ -652,8 +652,8 @@ section { padding-block: var(--space-section); }
   animation: bubbleUp calc(var(--gd) / var(--spd, 1)) linear var(--delay) infinite, bombPulse calc(0.8s / var(--spd, 1)) ease-in-out infinite;
 }
 @keyframes bombPulse {
-  0%, 100% { scale: 1; box-shadow: 0 0 6px 1px rgba(255, 60, 60, 0.5); }
-  50% { scale: 1.22; box-shadow: 0 0 16px 6px rgba(255, 40, 40, 0.9); }
+  0%, 100% { scale: 1; border-color: rgba(255, 90, 90, 0.95); box-shadow: 0 0 6px 1px rgba(255, 60, 60, 0.5); }
+  50% { scale: 1.22; border-color: rgba(255, 235, 140, 1); box-shadow: 0 0 16px 6px rgba(255, 170, 30, 0.95); }
 }
 .pop-toast {
   position: absolute; left: 50%; top: 22%; translate: -50% 0; z-index: 3; pointer-events: none; white-space: nowrap;
