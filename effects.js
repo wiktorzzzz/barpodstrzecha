@@ -119,8 +119,7 @@
       const s = 8 + Math.random() * 26;
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
       b.style.setProperty('--s', s.toFixed(0) + 'px');
-      const tier = i % 3;
-      const dur = tier === 0 ? 3 + Math.random() * 2 : tier === 1 ? 6 + Math.random() * 3 : 11 + Math.random() * 5;
+      const dur = 2.5 + Math.pow(Math.random(), 1.4) * 17;
       b.style.setProperty('--d', dur.toFixed(1) + 's');
       b.style.setProperty('--delay', (-Math.random() * dur).toFixed(1) + 's');
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
