@@ -45,7 +45,8 @@ export default {
       } catch (err) {
         return json({ error: 'bad request' }, 400);
       }
-      if (!Number.isInteger(score) || score < 1 || score > MAX_SCORE) return json({ error: 'bad score' }, 400);
+      // Liczby ponad 2^53-1 tracą w JSON precyzję, więc takich wartości serwer nie przyjmuje
+      if (!Number.isSafeInteger(score) || score < 1 || score > MAX_SCORE) return json({ error: 'bad score' }, 400);
       const nick = cleanName(name);
       const top = await readTop(env);
       const record = score > (top[0] ? top[0].s : 0);

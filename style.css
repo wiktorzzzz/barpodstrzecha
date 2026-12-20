@@ -1030,3 +1030,8 @@ html.game-lock .hero { touch-action: none; }
   mix-blend-mode: normal; }
 .lvl-fx::after { content: ''; position: absolute; inset: 0; opacity: 0.35;
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px); }
+
+/* Bardzo du¿e wyniki: czytelny zapis bez wychodzenia poza kartê */
+.res-score span, .hud-score b, .hud-best b, .res-top em { font-variant-numeric: tabular-nums; }
+.res-score.long span { font-size: clamp(1.3rem, 6.5vw, 2.2rem); overflow-wrap: anywhere; text-align: center; }
+.res-top, .res-best, .res-mine { overflow-wrap: anywhere; }
