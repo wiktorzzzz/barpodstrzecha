@@ -306,9 +306,7 @@
       if (e.target === fire) { if (e.animationName === 'fireAcross') hideFire(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
-    wrap.addEventListener('pointerdown', (e) => {
-      const b = e.target.closest('.bubble');
-      if (!b || b.classList.contains('popped')) return;
+    const burst = (b) => {
       const br = b.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
       const size = br.width;
       const pop = document.createElement('span');
@@ -335,6 +333,12 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
+      return { pop, plus };
+    };
+    wrap.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('.bubble');
+      if (!b || b.classList.contains('popped')) return;
+      const { pop, plus } = burst(b);
       const kind = playing ? b.dataset.kind : '';
       if (!playing) {
         playing = true;
@@ -353,7 +357,20 @@
       if (kind === 'fire') {
         gain = 100;
         hideFire();
-        say('🔥 +100!');
+        const wr = wrap.getBoundingClientRect();
+        let swept = 0;
+        wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
+          if (o === b || o === fire || o.dataset.kind === 'bomb') return;
+          const r = o.getBoundingClientRect();
+          if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
+          if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
+          const s = burst(o);
+          s.plus.textContent = '';
+          setTimeout(() => s.pop.remove(), 950);
+          swept++;
+        });
+        gain += swept * 2;
+        say('🔥 Wybuch! +' + gain);
       }
       if (kind === 'bonus') {
         gain = 50;
