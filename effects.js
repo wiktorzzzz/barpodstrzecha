@@ -299,6 +299,10 @@
         globalOk = true;
         best = d.best;
         if (Array.isArray(d.top)) top = d.top;
+        // Wynik zdobyty wcześniej na tym urządzeniu, a nieujęty we wspólnej tablicy (np. powyżej dawnego limitu), trafia do niej teraz
+        let own = mine;
+        try { own = Math.max(mine, parseInt(localStorage.getItem('bpsBest'), 10) || 0); } catch (err) { /* brak dostępu do pamięci */ }
+        if (own > 0 && !top.includes(own) && (top.length < 5 || own > top[top.length - 1])) sendRecord(own);
         if (!playing) hudEl('best').textContent = best;
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
