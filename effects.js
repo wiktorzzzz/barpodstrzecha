@@ -169,8 +169,8 @@
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
-      fire.style.setProperty('--x', (8 + Math.random() * 84).toFixed(1) + '%');
-      fire.style.setProperty('--sway', ((Math.random() - 0.5) * 40).toFixed(0) + 'px');
+      fire.style.setProperty('--y', (25 + Math.random() * 50).toFixed(0) + '%');
+      fire.style.setProperty('--run', (wrap.offsetWidth + 80) + 'px');
       fire.classList.remove('popped');
       fire.classList.add('on');
     };
@@ -303,7 +303,7 @@
       }, { threshold: 0.1 }).observe(hero);
     }
     wrap.addEventListener('animationiteration', (e) => {
-      if (e.target === fire) { if (e.animationName === 'bubbleUp') hideFire(); return; }
+      if (e.target === fire) { if (e.animationName === 'fireAcross') hideFire(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
     wrap.addEventListener('pointerdown', (e) => {

@@ -903,14 +903,23 @@ html.game-lock .hero { touch-action: none; }
 /* Płonący bąbelek: jeden naraz, mały i szybki, +100 pkt */
 .bubble.b-fire { display: none; }
 .bubbles.playing .bubble.b-fire.on {
-  display: block; border: 0;
+  display: block; border: 0; left: 0; bottom: var(--y, 50%);
   background: radial-gradient(circle at 50% 65%, #fff7b0 0 25%, #ffb12b 50%, #ff4d12 80%);
   box-shadow: 0 0 10px 3px rgba(255, 120, 20, 0.9), 0 0 22px 8px rgba(255, 70, 0, 0.5);
-  animation: bubbleUp calc(var(--gd) / var(--spd, 1)) linear 0s infinite, fireFlicker 0.18s ease-in-out infinite alternate;
+  animation: fireAcross calc(var(--gd) / var(--spd, 1)) linear 0s infinite, fireFlicker 0.18s ease-in-out infinite alternate;
 }
 .bubbles.playing .bubble.b-fire.on::before {
-  content: ''; position: absolute; left: 50%; top: 80%; width: 70%; height: 220%; translate: -50% 0;
-  background: linear-gradient(to bottom, rgba(255, 140, 20, 0.85), rgba(255, 60, 0, 0));
-  border-radius: 0 0 50% 50%; filter: blur(2px); pointer-events: none;
+  content: ''; position: absolute; right: 70%; top: 50%; width: 220%; height: 70%; translate: 0 -50%;
+  background: linear-gradient(to left, rgba(255, 140, 20, 0.85), rgba(255, 60, 0, 0));
+  border-radius: 50% 0 0 50%; filter: blur(2px); pointer-events: none;
 }
 @keyframes fireFlicker { from { scale: 1; } to { scale: 1.25; } }
+@keyframes fireAcross {
+  0% { transform: translate3d(-40px, 0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  25% { transform: translate3d(calc(var(--run) * 0.25), -18px, 0); }
+  50% { transform: translate3d(calc(var(--run) * 0.5), 14px, 0); }
+  75% { transform: translate3d(calc(var(--run) * 0.75), -14px, 0); }
+  92% { opacity: 1; }
+  100% { transform: translate3d(var(--run), 0, 0); opacity: 0; }
+}
