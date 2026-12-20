@@ -311,7 +311,15 @@
         // Wynik zdobyty wcześniej na tym urządzeniu, a nieujęty we wspólnej tablicy (np. powyżej dawnego limitu), trafia do niej teraz
         let own = mine;
         try { own = Math.max(mine, parseInt(localStorage.getItem('bpsBest'), 10) || 0); } catch (err) { /* brak dostępu do pamięci */ }
-        if (own > 0 && !top.some((e) => e.s === own) && getName() && (top.length < 3 || own > top[top.length - 1].s)) sendRecord(own, getName());
+        if (own > 0 && !top.some((e) => e.s === own) && (top.length < 3 || own > top[top.length - 1].s) && !playing && !pendingSave) {
+          let nick = getName();
+          if (!nick) {
+            // Wynik zdobyty bez sieci trafia do TOP 3 dopiero z ksywą
+            nick = (window.prompt('Twój wynik ' + own + ' pkt załapał się do TOP 3! Podaj ksywę, aby go zapisać:') || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+            if (nick.length >= 2) { try { localStorage.setItem('bpsName', nick); } catch (err) { /* brak dostępu do pamięci */ } } else nick = '';
+          }
+          if (nick) sendRecord(own, nick);
+        }
         if (!playing) hudEl('best').textContent = best;
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
@@ -351,6 +359,8 @@
     const hudEl = (k) => hud.querySelector('[data-k="' + k + '"]');
     const hudBar = hud.querySelector('.hud-bar i');
     loadRecord();
+    // Po powrocie sieci wynik zdobyty offline jest wysyłany i tablica odświeżana
+    window.addEventListener('online', () => { setTimeout(loadRecord, 500); });
     const hudCombo = hud.querySelector('.hud-combo');
     const hudShield = hud.querySelector('.hud-shield');
     const result = document.createElement('div');
