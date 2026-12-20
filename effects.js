@@ -292,30 +292,33 @@
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     // Wspólny rekord wszystkich graczy (tylko wynik, bez danych osób) z /api/record
     let globalOk = false;
+    const normTop = (a) => a.map((e) => (typeof e === 'number' ? { s: e, n: '' } : e)).filter((e) => e && typeof e.s === 'number');
+    const getName = () => { try { return (localStorage.getItem('bpsName') || '').trim(); } catch (err) { return ''; } };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const loadRecord = () => fetch('/api/record', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
         if (typeof d.best !== 'number') return;
         globalOk = true;
         best = d.best;
-        if (Array.isArray(d.top)) top = d.top;
+        if (Array.isArray(d.top)) top = normTop(d.top);
         // Wynik zdobyty wcześniej na tym urządzeniu, a nieujęty we wspólnej tablicy (np. powyżej dawnego limitu), trafia do niej teraz
         let own = mine;
         try { own = Math.max(mine, parseInt(localStorage.getItem('bpsBest'), 10) || 0); } catch (err) { /* brak dostępu do pamięci */ }
-        if (own > 0 && !top.includes(own) && (top.length < 5 || own > top[top.length - 1])) sendRecord(own);
+        if (own > 0 && !top.some((e) => e.s === own) && getName() && (top.length < 5 || own > top[top.length - 1].s)) sendRecord(own, getName());
         if (!playing) hudEl('best').textContent = best;
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
-    const sendRecord = (value) => fetch('/api/record', {
+    const sendRecord = (value, name) => fetch('/api/record', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score: value })
+      body: JSON.stringify({ score: value, name: name || '' })
     }).then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { if (Array.isArray(d.top)) { top = d.top; renderTop(); } })
+      .then((d) => { if (Array.isArray(d.top)) { top = normTop(d.top); renderTop(); } return d; })
       .catch(() => { /* ignoruj */ });
     const renderTop = () => {
       const el = result.querySelector('.res-top');
-      if (el && top.length) el.innerHTML = '<b>TOP 5</b>' + top.map((v, i) => '<span>' + (i + 1) + '. ' + v + '</span>').join('');
+      if (el && top.length) el.innerHTML = '<b>TOP 5</b>' + top.map((v, i) => '<span>' + (i + 1) + '. ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + v.s + '</em></span>').join('');
     };
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
@@ -397,7 +400,9 @@
         mine = score;
         try { localStorage.setItem('bpsMine', String(mine)); } catch (err) { /* brak dostępu do pamięci */ }
       }
-      if (score > 0 && (record || top.length < 5 || score > top[top.length - 1])) sendRecord(score);
+      const needName = record && score > 0 && globalOk;
+      if (score > 0 && !needName && (record || top.length < 5 || score > top[top.length - 1].s)) sendRecord(score, getName());
+      const finalScore = score;
       const gap = prevBest - score;
       const bestLine = record
         ? 'Nowy REKORD: ' + best
@@ -413,8 +418,9 @@
         '<div class="res-mine">Twój najlepszy: <b>' + mine + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
         (newAch.length ? '<div class="res-ach">🏆 Nowe: ' + newAch.join(', ') + '</div>' : '') +
         '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
+        (needName ? '<form class="res-name" autocomplete="off"><label>Nowy rekord! Podaj ksywę, aby go zapisać</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz rekord</button><small class="res-err"></small></form>' : '') +
         '<div class="res-top"></div>' +
-        '<button type="button" class="res-again">Jeszcze raz</button>';
+        '<button type="button" class="res-again"' + (needName ? ' hidden' : '') + '>Jeszcze raz</button>';
       renderTop();
       const again = result.querySelector('.res-again');
       again.addEventListener('click', () => {
@@ -422,7 +428,27 @@
         result.className = 'pop-result';
         document.documentElement.classList.remove('game-show');
         say('Zbijaj bąbelki!');
-      });      hud.className = 'pop-hud';
+      });
+      const form = result.querySelector('.res-name');
+      if (form) {
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const nick = form.nick.value.replace(/\s+/g, ' ').trim();
+          const err = form.querySelector('.res-err');
+          if (nick.length < 2) { err.textContent = 'Min. 2 znaki'; return; }
+          form.querySelector('button').disabled = true;
+          err.textContent = '';
+          sendRecord(finalScore, nick).then((d) => {
+            if (!d) { form.querySelector('button').disabled = false; err.textContent = 'Nie udało się zapisać, spróbuj ponownie'; return; }
+            try { localStorage.setItem('bpsName', nick); } catch (e2) { /* brak dostępu do pamięci */ }
+            form.innerHTML = '<div class="res-saved">✔ Rekord zapisany jako <b>' + esc(nick) + '</b></div>';
+            again.hidden = false;
+            clearTimeout(hideT);
+            hideT = setTimeout(() => { result.className = 'pop-result'; document.documentElement.classList.remove('game-show'); }, 15000);
+          });
+        });
+      }
+      hud.className = 'pop-hud';
       result.className = 'pop-result show';
       document.documentElement.classList.add('game-show');
       streak = 0;
@@ -449,7 +475,7 @@
       clearTimeout(freezeT);
       wrap.classList.remove('freeze');
       speed();
-      hideT = setTimeout(() => {
+      if (!needName) hideT = setTimeout(() => {
         result.className = 'pop-result';
         document.documentElement.classList.remove('game-show');
       }, 15000);
