@@ -293,6 +293,13 @@
     const setLvlFx = () => hero.style.setProperty('--gl', Math.min(1, (level - 1) / 99).toFixed(2));
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
+    // Numer resetu rekordów: po zmianie lokalne rekordy z poprzedniej tablicy są kasowane i nie wracają do nowej
+    try {
+      if (localStorage.getItem('bpsEpoch') !== '2') {
+        ['bpsBest', 'bpsMine', 'bpsAch'].forEach((k) => localStorage.removeItem(k));
+        localStorage.setItem('bpsEpoch', '2');
+      }
+    } catch (err) { /* brak dostępu do pamięci */ }
     try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     // Wspólny rekord wszystkich graczy (tylko wynik, bez danych osób) z /api/record
