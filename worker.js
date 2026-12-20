@@ -1,20 +1,29 @@
 const MAX_SCORE = Number.MAX_SAFE_INTEGER;
 const TOP_N = 5;
 
+const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f\u007f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 
-// Lista najlepszych wyników (same liczby, bez danych osób); migracja ze starego klucza "best"
+// Lista najlepszych wyników: {s: wynik, n: nick}; migracja ze starych list liczb i klucza "best"
 const readTop = async (env) => {
   try {
     const top = JSON.parse(await env.RECORDS.get('top'));
-    if (Array.isArray(top)) return top.filter(Number.isInteger).slice(0, TOP_N);
+    if (Array.isArray(top)) {
+      return top
+        .map((e) => (Number.isInteger(e) ? { s: e, n: '' } : e))
+        .filter((e) => e && Number.isInteger(e.s))
+        .map((e) => ({ s: e.s, n: typeof e.n === 'string' ? e.n : '' }))
+        .slice(0, TOP_N);
+    }
   } catch (err) { /* brak listy */ }
   const best = parseInt(await env.RECORDS.get('best'), 10) || 0;
-  return best > 0 ? [best] : [];
+  return best > 0 ? [{ s: best, n: '' }] : [];
 };
 
 export default {
@@ -24,29 +33,31 @@ export default {
 
     if (request.method === 'GET') {
       const top = await readTop(env);
-      return json({ best: top[0] || 0, top });
+      return json({ best: top[0] ? top[0].s : 0, top });
     }
 
     if (request.method === 'POST') {
       const origin = request.headers.get('Origin');
       if (origin && origin !== url.origin) return json({ error: 'forbidden' }, 403);
-      let score;
+      let score, name;
       try {
-        ({ score } = await request.json());
+        ({ score, name } = await request.json());
       } catch (err) {
         return json({ error: 'bad request' }, 400);
       }
       if (!Number.isInteger(score) || score < 1 || score > MAX_SCORE) return json({ error: 'bad score' }, 400);
+      const nick = cleanName(name);
       const top = await readTop(env);
-      const record = score > (top[0] || 0);
-      if (top.length < TOP_N || score > top[top.length - 1]) {
-        top.push(score);
-        top.sort((a, b) => b - a);
+      const record = score > (top[0] ? top[0].s : 0);
+      if (record && nick.length < 2) return json({ error: 'name required' }, 400);
+      if (top.length < TOP_N || score > top[top.length - 1].s) {
+        top.push({ s: score, n: nick });
+        top.sort((a, b) => b.s - a.s);
         top.length = Math.min(top.length, TOP_N);
         await env.RECORDS.put('top', JSON.stringify(top));
-        await env.RECORDS.put('best', String(top[0]));
+        await env.RECORDS.put('best', String(top[0].s));
       }
-      return json({ best: top[0] || 0, top, record });
+      return json({ best: top[0] ? top[0].s : 0, top, record });
     }
 
     return json({ error: 'method not allowed' }, 405);

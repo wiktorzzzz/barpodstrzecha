@@ -1002,3 +1002,15 @@ html.game-lock .hero { touch-action: none; }
 .hud-shield { color: #7dffc4; }
 .hud-shield[hidden] { display: none; }
 .res-ach { margin-top: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #ffd45e; }
+
+/* Ksywa przy nowym rekordzie */
+.res-name { pointer-events: auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 0.7rem; }
+.res-name label { flex-basis: 100%; font-size: 0.8rem; font-weight: 700; color: #ffd45e; }
+.res-name input { flex: 1 1 9rem; min-height: 44px; padding: 0 0.9rem; border-radius: 999px; border: 2px solid #d9b36a; background: rgba(0, 0, 0, 0.35); color: #fff; font: 600 1rem/1 'Montserrat', sans-serif; }
+.res-name input:focus-visible, .res-name button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.res-name button { min-height: 44px; padding: 0 1.2rem; border: 0; border-radius: 999px; cursor: pointer; font: 800 0.9rem/1 'Montserrat', sans-serif; color: #2b1a10; background: linear-gradient(180deg, #ffd45e, #f0a93a); }
+.res-name button:disabled { opacity: 0.6; }
+.res-err { flex-basis: 100%; color: #ff9b8a; font-size: 0.75rem; min-height: 1em; }
+.res-saved { flex-basis: 100%; color: #9dffc9; font-weight: 700; }
+.res-again[hidden] { display: none; }
+.res-top em { font-style: normal; font-weight: 700; color: #fff1c2; }
