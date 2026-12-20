@@ -416,6 +416,21 @@
         plus.textContent = '💣 Bomba!';
         if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
         setTimeout(() => pop.remove(), 950);
+        hideFire();
+        const wr = wrap.getBoundingClientRect();
+        wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
+          const r = o.getBoundingClientRect();
+          if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
+          if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
+          const s = burst(o);
+          s.plus.textContent = '';
+          setTimeout(() => s.pop.remove(), 950);
+        });
+        const flash = document.createElement('span');
+        flash.className = 'pop-flash';
+        hero.appendChild(flash);
+        hero.classList.add('boom');
+        setTimeout(() => { flash.remove(); hero.classList.remove('boom'); }, 700);
         endGame();
         return;
       }
