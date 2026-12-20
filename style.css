@@ -973,3 +973,5 @@ html.game-lock .hero { touch-action: none; }
 /* Im mniej punktów, tym bardziej przezroczysty bąbelek (w grze) */
 .bubbles.playing .bubble.b-slow { filter: opacity(0.4); }
 .bubbles.playing .bubble.b-mid { filter: opacity(0.7); }
+.hud-lbl { font: 700 0.62rem/1 'Montserrat', sans-serif; letter-spacing: 0.04em; opacity: 0.85; white-space: nowrap; }
+@media (max-width: 480px) { .hud-lbl { display: none; } }
