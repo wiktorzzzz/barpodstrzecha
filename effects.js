@@ -157,6 +157,17 @@
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
       wrap.appendChild(b);
     }
+    // Bomby lecą tuż obok zwykłych bąbelków: trudniej je ominąć i łatwiej w nie trafić\r
+    const others = Array.from(wrap.children).filter((el) => !el.dataset.kind);
+    wrap.querySelectorAll('[data-kind=bomb]').forEach((bm) => {
+      const nb = others[Math.floor(Math.random() * others.length)];
+      if (!nb) return;
+      const nx = parseFloat(nb.style.getPropertyValue('--x')) + (Math.random() - 0.5) * 10;
+      bm.style.setProperty('--x', Math.min(96, Math.max(2, nx)).toFixed(1) + '%');
+      bm.style.setProperty('--gd', nb.style.getPropertyValue('--gd'));
+      bm.style.setProperty('--delay', nb.style.getPropertyValue('--delay'));
+      bm.style.setProperty('--sway', nb.style.getPropertyValue('--sway'));
+    });
     const fire = document.createElement('span');
     fire.className = 'bubble b-fire';
     fire.dataset.kind = 'fire';
