@@ -286,6 +286,11 @@
       if (multOf(streak) >= 5) unlock('m5');
       if (level >= 5) unlock('l5');
     };
+    const lvlFx = document.createElement('div');
+    lvlFx.className = 'lvl-fx';
+    lvlFx.setAttribute('aria-hidden', 'true');
+    hero.insertBefore(lvlFx, hero.firstChild);
+    const setLvlFx = () => hero.style.setProperty('--gl', Math.min(1, (level - 1) / 12).toFixed(2));
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
     try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
@@ -461,6 +466,7 @@
       newAch = [];
       score = 0;
       level = 1;
+      setLvlFx();
       hits = 0;
       maxStreak = 0;
       maxLevel = 1;
@@ -668,6 +674,7 @@
       maxStreak = Math.max(maxStreak, streak);
       level = 1 + Math.floor(score / 100);
       maxLevel = Math.max(maxLevel, level);
+      setLvlFx();
       plus.textContent = '+' + gain + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
       unlockBombs();
       checkAch();
