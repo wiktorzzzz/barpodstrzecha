@@ -516,7 +516,12 @@
     // Gra kończy się, gdy użytkownik wychodzi z karty lub obraca telefon
     document.addEventListener('visibilitychange', () => { if (document.hidden) endGame(); });
     window.addEventListener('orientationchange', endGame);
-    setInterval(() => { if (playing && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs(); }, 2000);
+    // Bomba przeskakuje do losowego sąsiada w nieregularnych odstępach (0,8–2,2 s)
+    const bounceBombs = () => {
+      if (playing && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs();
+      setTimeout(bounceBombs, 800 + Math.random() * 1400);
+    };
+    setTimeout(bounceBombs, 1500);
     const setRise = () => wrap.style.setProperty('--rise', hero.offsetHeight + 'px');
     setRise();
     window.addEventListener('resize', setRise, { passive: true });
