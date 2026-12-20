@@ -626,7 +626,10 @@ section { padding-block: var(--space-section); }
 .holiday-call .icon { width: 20px; height: 20px; }
 .holiday-call:focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 2px; border-radius: 8px; }
 /* Pękanie bąbelków */
-.bubbles { z-index: 2; }
+.bubbles { z-index: 0; }
+.hero-content { pointer-events: none; }
+.hero-content a, .hero-content button, .hero-content p, .hero-content .plank,
+.hero-content .hero-badge, .hero-content .open-status { pointer-events: auto; }
 .bubble { pointer-events: auto; cursor: pointer; }
 .bubble::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
 .bubble.popped { visibility: hidden; pointer-events: none; }
