@@ -704,6 +704,11 @@ section { padding-block: var(--space-section); }
   color: #fff1d9; font-size: 1.25rem; text-transform: uppercase;
 }
 @keyframes mugFill { to { transform: scaleY(1); } }
+.preloader-name::after {
+  content: '...'; display: inline-block; width: 0; overflow: hidden; vertical-align: bottom;
+  animation: dots 1.2s steps(4) infinite;
+}
+@keyframes dots { to { width: 1.1em; } }
 @keyframes preloaderOut { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
