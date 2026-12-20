@@ -143,7 +143,17 @@
       hud.classList.add('bump');
     };
     hero.addEventListener('pointerdown', (e) => {
-      if (!streak || e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
+      if (e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
+      const hr = hero.getBoundingClientRect();
+      const miss = document.createElement('span');
+      miss.className = 'pop-miss';
+      miss.textContent = '✕ Skucha!';
+      miss.style.setProperty('left', (e.clientX - hr.left).toFixed(0) + 'px');
+      miss.style.setProperty('top', (e.clientY - hr.top).toFixed(0) + 'px');
+      hero.appendChild(miss);
+      setTimeout(() => miss.remove(), 800);
+      if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
+      if (!streak) return;
       hud.className = 'pop-hud result';
       hud.textContent = 'Wynik: ' + score + ' pkt';
       streak = 0;
