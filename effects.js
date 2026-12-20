@@ -212,6 +212,10 @@
         wrap.appendChild(b);
       }
     };
+    // Bomby pojawiają się stopniowo, żeby pierwsze punkty były czystą zabawą: przy 10, 50 i 100 pkt
+    const bombs = Array.from(wrap.querySelectorAll('[data-kind=bomb]'));
+    const BOMB_AT = [10, 50, 100];
+    const unlockBombs = () => bombs.forEach((bm, i) => bm.classList.toggle('b-off', score < BOMB_AT[Math.min(i, 2)]));
     const clearExtras = () => wrap.querySelectorAll('[data-extra]').forEach((el) => el.remove());
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
@@ -311,6 +315,7 @@
       nextFire = 150;
       hideFire();
       clearExtras();
+      bombs.forEach((bm) => bm.classList.remove('b-off'));
       document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
@@ -396,6 +401,8 @@
         playing = true;
         document.documentElement.classList.add('game-lock');
         wrap.classList.add('playing');
+        unlockBombs();
+        say('Zbijaj bąbelki, omijaj bomby');
       }
       if (kind === 'bomb') {
         plus.textContent = '💣 Bomba!';
@@ -439,6 +446,7 @@
       level = 1 + Math.floor(score / 100);
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
+      unlockBombs();
       if (kind !== 'fire' && kind !== 'bonus') spawnExtras();
       if (score >= nextFire) {
         nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
