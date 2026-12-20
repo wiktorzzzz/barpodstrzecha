@@ -192,6 +192,27 @@
     wrap.appendChild(fire);
     hero.insertBefore(wrap, hero.firstChild);
     let nextFire = 150;
+    // Każdy zbity bąbelek rodzi 2-3 nowe; są jednorazowe i znikają po jednym przelocie
+    const spawnExtras = () => {
+      const n = 2 + Math.floor(Math.random() * 2);
+      for (let k = 0; k < n && wrap.querySelectorAll('[data-extra]').length < 40; k++) {
+        const tier = Math.floor(Math.random() * 3);
+        const b = document.createElement('span');
+        b.className = 'bubble ' + ['b-slow', 'b-mid', 'b-fast'][tier];
+        b.dataset.extra = '1';
+        b.dataset.pts = [1, 3, 8][tier];
+        const s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
+        const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
+        b.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
+        b.style.setProperty('--gs', s.toFixed(0) + 'px');
+        b.style.setProperty('--gd', (dur * slowK).toFixed(1) + 's');
+        b.style.setProperty('--d', '10s');
+        b.style.setProperty('--delay', (-Math.random() * 0.8).toFixed(2) + 's');
+        b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
+        wrap.appendChild(b);
+      }
+    };
+    const clearExtras = () => wrap.querySelectorAll('[data-extra]').forEach((el) => el.remove());
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
@@ -289,6 +310,7 @@
       playing = false;
       nextFire = 150;
       hideFire();
+      clearExtras();
       document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
@@ -329,6 +351,7 @@
       }, { threshold: 0.1 }).observe(hero);
     }
     wrap.addEventListener('animationiteration', (e) => {
+      if (e.target.dataset && e.target.dataset.extra) { e.target.remove(); return; }
       if (e.target === fire) { if (e.animationName === 'fireAcross') hideFire(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
@@ -359,6 +382,7 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
+      if (b.dataset.extra) b.remove();
       return { pop, plus };
     };
     wrap.addEventListener('pointerdown', (e) => {
@@ -415,6 +439,7 @@
       level = 1 + Math.floor(score / 100);
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
+      if (kind !== 'fire' && kind !== 'bonus') spawnExtras();
       if (score >= nextFire) {
         nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
         spawnFire();
