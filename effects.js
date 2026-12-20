@@ -159,12 +159,34 @@
     }
     hero.insertBefore(wrap, hero.firstChild);
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
-    let best = 0;
+    let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
+    const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+    const ICON = {
+      star: svg('<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'),
+      flame: svg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
+      zap: svg('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'),
+      trophy: svg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
+      target: svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>')
+    };
     const hud = document.createElement('div');
     hud.className = 'pop-hud';
     hud.setAttribute('aria-hidden', 'true');
+    hud.innerHTML =
+      '<div class="hud-row">' +
+      '<span class="hud-chip hud-score">' + ICON.star + '<b data-k="score">0</b></span>' +
+      '<span class="hud-chip hud-combo">' + ICON.flame + '<b data-k="streak">0</b><em data-k="mult"></em></span>' +
+      '<span class="hud-chip hud-level">' + ICON.zap + '<b data-k="level">1</b></span>' +
+      '<span class="hud-chip hud-best">' + ICON.trophy + '<b data-k="best">0</b></span>' +
+      '</div><div class="hud-bar"><i></i></div>';
     hero.appendChild(hud);
+    const hudEl = (k) => hud.querySelector('[data-k="' + k + '"]');
+    const hudBar = hud.querySelector('.hud-bar i');
+    const hudCombo = hud.querySelector('.hud-combo');
+    const result = document.createElement('div');
+    result.className = 'pop-result';
+    result.setAttribute('aria-hidden', 'true');
+    hero.appendChild(result);
     const toast = document.createElement('div');
     toast.className = 'pop-toast';
     toast.setAttribute('aria-hidden', 'true');
@@ -182,10 +204,18 @@
       const f = Math.min(6, 1 + (level - 1) * 0.5);
       wrap.style.setProperty('--spd', f.toFixed(2));
     };
-    const showHud = (mult) => {
+    const showHud = () => {
       clearTimeout(hideT);
+      result.className = 'pop-result';
+      const mult = 1 + Math.floor(streak / 5);
+      hudEl('score').textContent = score;
+      hudEl('streak').textContent = streak;
+      hudEl('mult').textContent = mult > 1 ? '×' + mult : '';
+      hudEl('level').textContent = level;
+      hudEl('best').textContent = Math.max(best, score);
+      hudBar.style.setProperty('width', (level >= 11 ? 100 : score % 100) + '%');
+      hudCombo.classList.toggle('hot', streak >= 5);
       hud.className = 'pop-hud live';
-      hud.textContent = 'Poziom ' + level + ' · Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (level > 1 ? '  ⚡' : '') + (best ? ' · Rekord: ' + best : '');
       speed();
       void hud.offsetWidth;
       hud.classList.add('bump');
@@ -197,18 +227,33 @@
         best = score;
         try { localStorage.setItem('bpsBest', String(best)); } catch (err) { /* brak dostępu do pamięci */ }
       }
-      hud.className = 'pop-hud result';
-      hud.textContent = 'Wynik: ' + score + ' pkt' + (record ? ' · Nowy rekord!' : ' · Rekord: ' + best);
+      result.innerHTML =
+        '<div class="res-title">Koniec gry</div>' +
+        '<div class="res-score">' + ICON.star + '<span>' + score + '</span><small>pkt</small></div>' +
+        '<div class="res-stats">' +
+        '<span>' + ICON.flame + 'Seria <b>' + maxStreak + '</b></span>' +
+        '<span>' + ICON.zap + 'Poziom <b>' + maxLevel + '</b></span>' +
+        '<span>' + ICON.target + 'Trafienia <b>' + hits + '</b></span></div>' +
+        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + (record ? 'Nowy rekord!' : 'Rekord: ' + best) + '</div>';
+      hud.className = 'pop-hud';
+      result.className = 'pop-result show';
+      document.documentElement.classList.add('game-show');
       streak = 0;
       score = 0;
       level = 1;
+      hits = 0;
+      maxStreak = 0;
+      maxLevel = 1;
       playing = false;
       document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
       wrap.classList.remove('freeze');
       speed();
-      hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 3000);
+      hideT = setTimeout(() => {
+        result.className = 'pop-result';
+        document.documentElement.classList.remove('game-show');
+      }, 3600);
     };
     const registerMiss = (x, y) => {
       if (!playing) return;
@@ -295,10 +340,13 @@
       }
       const prevLevel = level;
       streak++;
+      hits++;
+      maxStreak = Math.max(maxStreak, streak);
       score += gain;
       level = 1 + Math.floor(score / 100);
+      maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
-      showHud(mult);
+      showHud();
       if (level > prevLevel) say('Poziom ' + level + '! Szybciej ⚡');
       else if (streak % 5 === 0) say(streak + ' z rzędu! ×' + (1 + Math.floor(streak / 5)));
       if (navigator.vibrate) navigator.vibrate(12);
