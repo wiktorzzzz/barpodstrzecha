@@ -305,7 +305,7 @@
         // Wynik zdobyty wcześniej na tym urządzeniu, a nieujęty we wspólnej tablicy (np. powyżej dawnego limitu), trafia do niej teraz
         let own = mine;
         try { own = Math.max(mine, parseInt(localStorage.getItem('bpsBest'), 10) || 0); } catch (err) { /* brak dostępu do pamięci */ }
-        if (own > 0 && !top.some((e) => e.s === own) && getName() && (top.length < 5 || own > top[top.length - 1].s)) sendRecord(own, getName());
+        if (own > 0 && !top.some((e) => e.s === own) && getName() && (top.length < 3 || own > top[top.length - 1].s)) sendRecord(own, getName());
         if (!playing) hudEl('best').textContent = best;
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
@@ -318,7 +318,7 @@
       .catch(() => { /* ignoruj */ });
     const renderTop = () => {
       const el = result.querySelector('.res-top');
-      if (el && top.length) el.innerHTML = '<b>TOP 5</b>' + top.map((v, i) => '<span>' + (i + 1) + '. ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + v.s + '</em></span>').join('');
+      if (el && top.length) el.innerHTML = '<b>TOP 3</b>' + top.slice(0, 3).map((v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + v.s + '</em></span>').join('');
     };
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
@@ -327,6 +327,7 @@
       zap: svg('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'),
       trophy: svg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
       shield: svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
+      medal: svg('<circle cx="12" cy="15" r="6"/><path d="M8.5 9.5 7 2h4l1 4M15.5 9.5 17 2h-4l-1 4"/>'),
       target: svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>')
     };
     const hud = document.createElement('div');
@@ -401,7 +402,7 @@
         try { localStorage.setItem('bpsMine', String(mine)); } catch (err) { /* brak dostępu do pamięci */ }
       }
       const needName = record && score > 0 && globalOk;
-      if (score > 0 && !needName && (record || top.length < 5 || score > top[top.length - 1].s)) sendRecord(score, getName());
+      if (score > 0 && !needName && (record || top.length < 3 || score > top[top.length - 1].s)) sendRecord(score, getName());
       const finalScore = score;
       const gap = prevBest - score;
       const bestLine = record

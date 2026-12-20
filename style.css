@@ -1014,3 +1014,10 @@ html.game-lock .hero { touch-action: none; }
 .res-saved { flex-basis: 100%; color: #9dffc9; font-weight: 700; }
 .res-again[hidden] { display: none; }
 .res-top em { font-style: normal; font-weight: 700; color: #fff1c2; }
+
+/* TOP 3: puchar i medale */
+.res-top .rk { display: inline-flex; align-items: center; gap: 0.3rem; }
+.res-top .hud-i { width: 1.15em; height: 1.15em; }
+.res-top .rk1 { color: #ffd45e; font-weight: 800; }
+.res-top .rk2 { color: #d5dbe3; }
+.res-top .rk3 { color: #d9935a; }
