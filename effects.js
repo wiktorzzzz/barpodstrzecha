@@ -181,7 +181,8 @@
       b.classList.add('popped');
       const dur = (parseFloat(b.style.getPropertyValue('--d')) || 10) / slowK;
       const mult = 1 + Math.floor(streak / 5);
-      const gain = Math.max(1, Math.round(1 + (19.5 - dur) / 19.5 * 4)) * mult;
+      const fast = Math.min(1, Math.max(0, (19.5 - dur) / 17));
+      const gain = (1 + Math.round(fast * fast * 14)) * mult;
       streak++;
       score += gain;
       plus.textContent = '+' + gain;
