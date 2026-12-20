@@ -819,13 +819,12 @@ section { padding-block: var(--space-section); }
 /* Blokada ekranu w trakcie gry */
 html.game-lock, html.game-lock body { overflow: hidden; overscroll-behavior: none; }
 html.game-lock .hero { touch-action: none; }
-/* Telefon w pionie: nazwa i status u góry, opis i przyciski przy dole – wykorzystany cały ekran */
+/* Telefon w pionie: pierwotna kolejność, elementy równomiernie rozłożone na całej wysokości ekranu */
 @media (max-width: 639px) and (orientation: portrait) {
   .hero { align-items: stretch; padding-block: 2.5rem 2rem; }
-  .hero-content { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .hero h1 { margin-bottom: 1rem; }
-  .hero-meta { margin-bottom: 0; }
-  .hero p { margin-top: auto; padding-top: 2rem; }
+  .hero-content { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; }
+  .hero h1, .hero p, .hero-meta { margin: 0; }
+  .hero p { padding: 0; }
 }
 @media (max-width: 900px) {
   .hero-content { transition: opacity 0.4s ease; }
