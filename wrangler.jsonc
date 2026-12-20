@@ -1,7 +1,16 @@
 {
   "name": "barpodstrzecha",
+  "main": "worker.js",
   "compatibility_date": "2026-12-13",
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "RECORDS",
+      "id": "e7ba5c2fd7394fbcb356fd3b8d8231a9"
+    }
+  ]
 }
