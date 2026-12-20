@@ -49,6 +49,66 @@
 
   const hero = document.querySelector('.hero');
   if (hero && !reduce) {
+    const heroEl = hero;
+    let pt = false;
+    const onHeroScroll = () => {
+      if (pt) return;
+      pt = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY, h = heroEl.offsetHeight;
+        if (y <= h) {
+          heroEl.style.setProperty('--py', (y * 0.22).toFixed(1) + 'px');
+          heroEl.style.setProperty('--pf', Math.max(0, 1 - y / (h * 0.85)).toFixed(3));
+        }
+        pt = false;
+      });
+    };
+    window.addEventListener('scroll', onHeroScroll, { passive: true });
+  }
+
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (finePointer && !reduce) {
+    const glow = document.createElement('div');
+    glow.className = 'cursor-glow';
+    glow.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(glow);
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    const loop = () => {
+      cx += (tx - cx) * 0.14; cy += (ty - cy) * 0.14;
+      glow.style.transform = 'translate3d(' + cx.toFixed(1) + 'px,' + cy.toFixed(1) + 'px,0)';
+      raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.5 ? requestAnimationFrame(loop) : 0;
+    };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX; ty = e.clientY;
+      glow.classList.add('on');
+      if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', () => glow.classList.remove('on'));
+
+    const grid = document.getElementById('menuGrid') || document.querySelector('.menu-grid');
+    if (grid) {
+      let active = null;
+      const reset = (c) => { c.classList.remove('tilting'); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); };
+      grid.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const card = e.target.closest('.menu-card');
+        if (active && active !== card) reset(active);
+        active = card;
+        if (!card) return;
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.classList.add('tilting');
+        card.style.setProperty('--rx', ((0.5 - py) * 7).toFixed(2) + 'deg');
+        card.style.setProperty('--ry', ((px - 0.5) * 9).toFixed(2) + 'deg');
+        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      }, { passive: true });
+      grid.addEventListener('pointerleave', () => { if (active) { reset(active); active = null; } });
+    }
+  }
+
+  if (hero && !reduce) {
     const wrap = document.createElement('div');
     wrap.className = 'bubbles';
     wrap.setAttribute('aria-hidden', 'true');
