@@ -120,7 +120,10 @@
       const s = 8 + Math.random() * 26;
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
       b.style.setProperty('--s', s.toFixed(0) + 'px');
-      const dur = 2.5 + Math.pow(Math.random(), 1.4) * 17;
+      const tier = i % 3;
+      const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
+      b.dataset.pts = [1, 3, 8][tier];
+      b.classList.add(['b-slow', 'b-mid', 'b-fast'][tier]);
       b.style.setProperty('--d', (dur * slowK).toFixed(1) + 's');
       b.style.setProperty('--delay', (-Math.random() * dur * slowK).toFixed(1) + 's');
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
@@ -179,10 +182,8 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
-      const dur = (parseFloat(b.style.getPropertyValue('--d')) || 10) / slowK;
       const mult = 1 + Math.floor(streak / 5);
-      const fast = Math.min(1, Math.max(0, (19.5 - dur) / 17));
-      const gain = (1 + Math.round(fast * fast * 14)) * mult;
+      const gain = (parseInt(b.dataset.pts, 10) || 1) * mult;
       streak++;
       score += gain;
       plus.textContent = '+' + gain;

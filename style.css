@@ -633,6 +633,11 @@ section { padding-block: var(--space-section); }
 .hero-content .hero-badge, .hero-content .open-status { pointer-events: auto; }
 .bubble { pointer-events: auto; cursor: pointer; }
 .bubble::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+.bubble.b-mid { border-color: rgba(255, 190, 120, 0.55); }
+.bubble.b-fast {
+  border-color: rgba(255, 120, 90, 0.85); box-shadow: 0 0 10px rgba(255, 140, 90, 0.7);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 230, 200, 0.7), rgba(255, 110, 70, 0.3) 60%, transparent 70%);
+}
 .bubble.popped { visibility: hidden; pointer-events: none; }
 .pop { position: absolute; width: 0; height: 0; pointer-events: none; }
 .pop-ring {
