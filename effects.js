@@ -199,6 +199,7 @@
       score = 0;
       level = 1;
       playing = false;
+      document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
       wrap.classList.remove('freeze');
@@ -219,19 +220,16 @@
       endGame();
     };
     const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status');
-    let touchStart = null;
     hero.addEventListener('pointerdown', (e) => {
       if (!playing || !isFree(e.target)) return;
-      if (e.pointerType === 'touch') { touchStart = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
       registerMiss(e.clientX, e.clientY);
     });
-    // Dotyk liczy się jako pudło dopiero po puszczeniu palca, o ile nie był to scroll
-    hero.addEventListener('pointerup', (e) => {
-      const t = touchStart;
-      touchStart = null;
-      if (t && t.id === e.pointerId && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10) registerMiss(e.clientX, e.clientY);
+    // W trakcie gry ekran jest zablokowany: brak przewijania, więc dotyk w puste miejsce to zawsze pudło
+    hero.addEventListener('touchmove', (e) => { if (playing) e.preventDefault(); }, { passive: false });
+    window.addEventListener('wheel', (e) => { if (playing) e.preventDefault(); }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      if (playing && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(e.key)) e.preventDefault();
     });
-    hero.addEventListener('pointercancel', () => { touchStart = null; });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         if (!entries[0].isIntersecting && playing) endGame();
@@ -272,6 +270,7 @@
       const kind = playing ? b.dataset.kind : '';
       if (!playing) {
         playing = true;
+        document.documentElement.classList.add('game-lock');
         wrap.classList.add('playing');
       }
       if (kind === 'bomb') {
