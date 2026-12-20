@@ -249,7 +249,7 @@
       ice.classList.remove('popped');
       ice.classList.add('on');
       clearTimeout(iceT);
-      iceT = setTimeout(hideIce, 9000);
+      iceT = setTimeout(hideIce, 3000 + Math.random() * 1000);
     };
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
