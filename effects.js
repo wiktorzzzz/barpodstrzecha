@@ -379,7 +379,7 @@
       const hr = hero.getBoundingClientRect();
       const miss = document.createElement('span');
       miss.className = 'pop-miss';
-      miss.textContent = '✕ Skucha!';
+      miss.textContent = '✕ Nie trafiłeś!!!!!';
       miss.style.setProperty('left', (x - hr.left).toFixed(0) + 'px');
       miss.style.setProperty('top', (y - hr.top).toFixed(0) + 'px');
       hero.appendChild(miss);
