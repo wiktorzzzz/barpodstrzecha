@@ -207,9 +207,11 @@
       for (let k = 0; k < n && wrap.querySelectorAll('[data-extra]').length < 60; k++) {
         const tier = Math.floor(Math.random() * 3);
         const b = document.createElement('span');
-        b.className = 'bubble ' + ['b-slow', 'b-mid', 'b-fast'][tier];
+        const isShield = playing && !shield && score >= 80 && Date.now() - shieldSeen > 45000 && Math.random() < 0.03;
+        if (isShield) { shieldSeen = Date.now(); b.dataset.kind = 'shield'; }
+        b.className = 'bubble ' + (isShield ? 'b-shield b-mid' : ['b-slow', 'b-mid', 'b-fast'][tier]);
         b.dataset.extra = '1';
-        b.dataset.pts = [1, 3, 8][tier];
+        b.dataset.pts = isShield ? 20 : [1, 3, 8][tier];
         const s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
         const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
         b.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
@@ -236,6 +238,7 @@
     // Fala bonusowa co 500 pkt: bomby znikają na 6 s, a z dołu leci gęsty rój bąbelków
     const bonusWave = () => {
       say('🌊 Fala bonusowa!');
+      unlock('wave');
       wrap.classList.add('wave');
       clearTimeout(waveT);
       waveT = setTimeout(() => wrap.classList.remove('wave'), 6000);
@@ -261,6 +264,28 @@
       iceT = setTimeout(hideIce, 3000 + Math.random() * 1000);
     };
     const multOf = (s) => Math.min(10, 1 + Math.floor(s / 4));
+    let shield = false, shieldSeen = 0, newAch = [], achDone = [];
+    try { achDone = JSON.parse(localStorage.getItem('bpsAch')) || []; } catch (err) { achDone = []; }
+    const ACH = {
+      s100: 'Pierwsza setka', s500: '500 pkt', s1000: 'Tysiąc!', st10: 'Seria 10', st25: 'Seria 25', m5: 'Mnożnik ×5',
+      l5: 'Poziom 5', fire: 'Płomień', ice: 'Lód', wave: 'Fala bonusowa', shield: 'Tarcza uratowała'
+    };
+    const unlock = (id) => {
+      if (achDone.includes(id)) return;
+      achDone.push(id);
+      newAch.push(ACH[id]);
+      try { localStorage.setItem('bpsAch', JSON.stringify(achDone)); } catch (err) { /* brak dostępu do pamięci */ }
+      setTimeout(() => { if (playing) say('🏆 ' + ACH[id]); }, 1400);
+    };
+    const checkAch = () => {
+      if (score >= 100) unlock('s100');
+      if (score >= 500) unlock('s500');
+      if (score >= 1000) unlock('s1000');
+      if (streak >= 10) unlock('st10');
+      if (streak >= 25) unlock('st25');
+      if (multOf(streak) >= 5) unlock('m5');
+      if (level >= 5) unlock('l5');
+    };
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
     try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
@@ -294,6 +319,7 @@
       flame: svg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'),
       zap: svg('<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>'),
       trophy: svg('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>'),
+      shield: svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'),
       target: svg('<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>')
     };
     const hud = document.createElement('div');
@@ -303,6 +329,7 @@
       '<div class="hud-row">' +
       '<span class="hud-chip hud-score">' + ICON.star + '<b data-k="score">0</b></span>' +
       '<span class="hud-chip hud-combo">' + ICON.flame + '<b data-k="streak">0</b><em data-k="mult"></em></span>' +
+      '<span class="hud-chip hud-shield" hidden>' + ICON.shield + '</span>' +
       '<span class="hud-chip hud-level">' + ICON.zap + '<b data-k="level">1</b></span>' +
       '<span class="hud-chip hud-best" title="REKORD">' + ICON.trophy + '<small class="hud-lbl">REKORD</small><b data-k="best">0</b></span>' +
       '</div><div class="hud-bar"><i></i></div>';
@@ -311,6 +338,7 @@
     const hudBar = hud.querySelector('.hud-bar i');
     loadRecord();
     const hudCombo = hud.querySelector('.hud-combo');
+    const hudShield = hud.querySelector('.hud-shield');
     const result = document.createElement('div');
     result.className = 'pop-result';
     result.setAttribute('aria-hidden', 'true');
@@ -346,6 +374,7 @@
       hudEl('best').textContent = Math.max(best, score);
       hudBar.style.setProperty('width', (level >= 11 ? 100 : score % 100) + '%');
       hudCombo.classList.toggle('hot', streak >= 4);
+      hudShield.hidden = !shield;
       hud.className = 'pop-hud live';
       speed();
       void hud.offsetWidth;
@@ -378,6 +407,8 @@
         '<span>' + ICON.target + 'Trafienia <b>' + hits + '</b></span></div>' +
         '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + bestLine + '</div>' +
         '<div class="res-mine">Twój najlepszy: <b>' + mine + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
+        (newAch.length ? '<div class="res-ach">🏆 Nowe: ' + newAch.join(', ') + '</div>' : '') +
+        '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
         '<div class="res-top"></div>' +
         '<button type="button" class="res-again">Jeszcze raz</button>';
       renderTop();
@@ -391,6 +422,8 @@
       result.className = 'pop-result show';
       document.documentElement.classList.add('game-show');
       streak = 0;
+      shield = false;
+      newAch = [];
       score = 0;
       level = 1;
       hits = 0;
@@ -496,6 +529,16 @@
         unlockBombs();
         say('Zbijaj bąbelki, omijaj bomby');
       }
+      if (kind === 'bomb' && shield) {
+        shield = false;
+        unlock('shield');
+        plus.textContent = '🛡 Uratowany!';
+        say('🛡 Tarcza zablokowała bombę');
+        if (navigator.vibrate) navigator.vibrate([20, 30, 60]);
+        showHud();
+        setTimeout(() => pop.remove(), 950);
+        return;
+      }
       if (kind === 'bomb') {
         plus.textContent = '💣 Bomba!';
         if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
@@ -538,12 +581,13 @@
       };
       let gain = 0;
       if (kind === 'fire') {
+        unlock('fire');
         gain = award(fireBase);
         fireBase *= 2;
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
-          if (o === b || o === fire || o === ice || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy') return;
+          if (o === b || o === fire || o === ice || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy' || o.dataset.kind === 'shield') return;
           const r = o.getBoundingClientRect();
           if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
           if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
@@ -554,7 +598,12 @@
           setTimeout(() => s.pop.remove(), 950);
         });
         say('🔥 Wybuch! +' + gain + ' (następny ×2)');
+      } else if (kind === 'shield') {
+        gain = award(20);
+        shield = true;
+        say('🛡 Tarcza! Chroni przed jedną bombą');
       } else if (kind === 'ice') {
+        unlock('ice');
         gain = award(50);
         hideIce();
         const wr = wrap.getBoundingClientRect();
@@ -584,6 +633,7 @@
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
       unlockBombs();
+      checkAch();
       if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras();
       if (score >= nextWave) {
         nextWave += 500;

@@ -945,7 +945,7 @@ html.game-lock .hero { touch-action: none; }
 
 /* Wyraźniejsze bąbelki tylko w trakcie gry */
 .bubbles.playing .bubble { border-width: 2px; border-color: rgba(255, 233, 180, 0.8); }
-.bubbles.playing .bubble:not(.b-bonus):not(.b-bomb):not(.b-fire) {
+.bubbles.playing .bubble:not(.b-bonus):not(.b-bomb):not(.b-fire):not(.b-shield) {
   background: radial-gradient(circle at 30% 30%, rgba(255, 250, 230, 0.95), rgba(246, 196, 83, 0.45) 55%, rgba(246, 196, 83, 0.18) 100%);
   box-shadow: 0 0 12px 2px rgba(255, 220, 120, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.5);
 }
@@ -997,3 +997,8 @@ html.game-lock .hero { touch-action: none; }
 }
 .bubbles.playing.hard2 .bubble.b-bomb { --zig: 56px; }
 @keyframes bombZig { from { translate: calc(var(--zig, 28px) * -1) 0; } to { translate: var(--zig, 28px) 0; } }
+/* Tarcza i osiągnięcia */
+.bubbles.playing .bubble.b-shield { filter: none; background: radial-gradient(circle at 35% 30%, #fff 0 18%, #7dffc4 48%, #12b886 88%); box-shadow: 0 0 12px 3px rgba(60, 255, 170, 0.8), 0 0 24px 8px rgba(20, 200, 140, 0.45); border-color: #c9ffe7; }
+.hud-shield { color: #7dffc4; }
+.hud-shield[hidden] { display: none; }
+.res-ach { margin-top: 0.5rem; font-size: 0.8rem; font-weight: 700; color: #ffd45e; }
