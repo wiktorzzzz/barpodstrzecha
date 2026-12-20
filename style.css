@@ -625,6 +625,28 @@ section { padding-block: var(--space-section); }
 }
 .holiday-call .icon { width: 20px; height: 20px; }
 .holiday-call:focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 2px; border-radius: 8px; }
+/* Pękanie bąbelków */
+.bubbles { z-index: 2; }
+.bubble { pointer-events: auto; cursor: pointer; }
+.bubble::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+.bubble.popped { visibility: hidden; pointer-events: none; }
+.pop { position: absolute; width: 0; height: 0; pointer-events: none; }
+.pop-ring {
+  position: absolute; left: 0; top: 0; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+  border: 2px solid rgba(255, 236, 190, 0.95); box-shadow: 0 0 12px rgba(246, 196, 83, 0.8);
+  animation: popRing 0.5s ease-out forwards;
+}
+.pop-drop {
+  position: absolute; left: 0; top: 0; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8e2, #f6c453); box-shadow: 0 0 6px rgba(246, 196, 83, 0.9);
+  animation: popDrop 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes popRing { to { transform: scale(var(--ps, 4)); opacity: 0; } }
+@keyframes popDrop {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
 /* Szklany nagłówek */
 .site-header { background: rgba(46, 30, 27, 0.9); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
