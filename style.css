@@ -816,6 +816,10 @@ section { padding-block: var(--space-section); }
 .sprite { position: absolute; width: 0; height: 0; }
 #modalFallback { display: none; }
 
+/* Blokada ekranu w trakcie gry */
+html.game-lock, html.game-lock body { overflow: hidden; overscroll-behavior: none; }
+html.game-lock .hero { touch-action: none; }
+
 /* ===== TELEFONY: spójny rytm odstępów (skala 8 px) ===== */
 @media (max-width: 639px) {
   :root { --gutter: 1.25rem; }
