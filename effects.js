@@ -136,7 +136,7 @@
         b.dataset.kind = kind;
         b.classList.add('b-' + kind);
         s = kind === 'bonus' ? 22 : 30;
-        dur = kind === 'bonus' ? 4 + Math.random() * 2 : 7 + Math.random() * 3;
+        dur = kind === 'bonus' ? 9 + Math.random() * 5 : 7 + Math.random() * 3;
       }
       const nd = 9 + Math.random() * 9;
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
@@ -168,11 +168,11 @@
       toast.className = 'pop-toast show';
       toastT = setTimeout(() => { toast.className = 'pop-toast'; }, 1300);
     };
-    const speed = () => wrap.style.setProperty('--spd', ((1 + (level - 1) * 0.15) * (score > 100 ? 2 : 1)).toFixed(2));
+    const speed = () => wrap.style.setProperty('--spd', Math.min(3, (1 + (level - 1) * 0.15) * (score > 100 ? 2 : 1)).toFixed(2));
     const showHud = (mult) => {
       clearTimeout(hideT);
       hud.className = 'pop-hud live';
-      hud.textContent = 'Poziom ' + level + ' · Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (score > 100 ? '  ⚡' : '');
+      hud.textContent = 'Poziom ' + level + ' · Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (score > 100 ? '  ⚡' : '') + (best ? ' · Rekord: ' + best : '');
       speed();
       void hud.offsetWidth;
       hud.classList.add('bump');
@@ -196,19 +196,38 @@
       speed();
       hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 3000);
     };
-    hero.addEventListener('pointerdown', (e) => {
-      if (!playing || e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
+    const registerMiss = (x, y) => {
+      if (!playing) return;
       const hr = hero.getBoundingClientRect();
       const miss = document.createElement('span');
       miss.className = 'pop-miss';
       miss.textContent = '✕ Skucha!';
-      miss.style.setProperty('left', (e.clientX - hr.left).toFixed(0) + 'px');
-      miss.style.setProperty('top', (e.clientY - hr.top).toFixed(0) + 'px');
+      miss.style.setProperty('left', (x - hr.left).toFixed(0) + 'px');
+      miss.style.setProperty('top', (y - hr.top).toFixed(0) + 'px');
       hero.appendChild(miss);
       setTimeout(() => miss.remove(), 800);
       if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
       endGame();
+    };
+    const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status');
+    let touchStart = null;
+    hero.addEventListener('pointerdown', (e) => {
+      if (!playing || !isFree(e.target)) return;
+      if (e.pointerType === 'touch') { touchStart = { id: e.pointerId, x: e.clientX, y: e.clientY }; return; }
+      registerMiss(e.clientX, e.clientY);
     });
+    // Dotyk liczy się jako pudło dopiero po puszczeniu palca, o ile nie był to scroll
+    hero.addEventListener('pointerup', (e) => {
+      const t = touchStart;
+      touchStart = null;
+      if (t && t.id === e.pointerId && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 10) registerMiss(e.clientX, e.clientY);
+    });
+    hero.addEventListener('pointercancel', () => { touchStart = null; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting && playing) endGame();
+      }, { threshold: 0.1 }).observe(hero);
+    }
     wrap.addEventListener('animationiteration', (e) => {
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
