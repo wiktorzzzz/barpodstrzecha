@@ -193,10 +193,9 @@
     wrap.appendChild(fire);
     hero.insertBefore(wrap, hero.firstChild);
     let nextFire = 150;
-    // Każdy zbity bąbelek rodzi 2-3 nowe; są jednorazowe i znikają po jednym przelocie
+    // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
     const spawnExtras = () => {
-      const n = 2 + Math.floor(Math.random() * 2);
-      for (let k = 0; k < n && wrap.querySelectorAll('[data-extra]').length < 40; k++) {
+      for (let k = 0; k < 1 && wrap.querySelectorAll('[data-extra]').length < 40; k++) {
         const tier = Math.floor(Math.random() * 3);
         const b = document.createElement('span');
         b.className = 'bubble ' + ['b-slow', 'b-mid', 'b-fast'][tier];
