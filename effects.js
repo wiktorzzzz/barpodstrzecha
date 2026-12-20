@@ -37,7 +37,7 @@
     const wrap = document.createElement('div');
     wrap.className = 'bubbles';
     wrap.setAttribute('aria-hidden', 'true');
-    const count = window.innerWidth < 640 ? 10 : 18;
+    const count = window.innerWidth < 640 ? 10 : window.innerWidth > 1400 ? 28 : 18;
     for (let i = 0; i < count; i++) {
       const b = document.createElement('span');
       b.className = 'bubble';
@@ -50,6 +50,9 @@
       wrap.appendChild(b);
     }
     hero.insertBefore(wrap, hero.firstChild);
+    const setRise = () => wrap.style.setProperty('--rise', hero.offsetHeight + 'px');
+    setRise();
+    window.addEventListener('resize', setRise, { passive: true });
   }
 
   if (reduce || !('IntersectionObserver' in window)) return;
