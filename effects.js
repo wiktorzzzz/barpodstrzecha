@@ -235,6 +235,22 @@
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
+    // Wspólny rekord wszystkich graczy (tylko wynik, bez danych osób) z /api/record
+    let globalOk = false;
+    const loadRecord = () => fetch('/api/record', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => {
+        if (typeof d.best !== 'number') return;
+        globalOk = true;
+        best = d.best;
+        if (!playing) hudEl('best').textContent = best;
+      })
+      .catch(() => { /* bez sieci zostaje rekord lokalny */ });
+    const sendRecord = (value) => fetch('/api/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ score: value })
+    }).catch(() => { /* ignoruj */ });
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
       star: svg('<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'),
@@ -256,6 +272,7 @@
     hero.appendChild(hud);
     const hudEl = (k) => hud.querySelector('[data-k="' + k + '"]');
     const hudBar = hud.querySelector('.hud-bar i');
+    loadRecord();
     const hudCombo = hud.querySelector('.hud-combo');
     const result = document.createElement('div');
     result.className = 'pop-result';
@@ -300,6 +317,7 @@
       if (record) {
         best = score;
         try { localStorage.setItem('bpsBest', String(best)); } catch (err) { /* brak dostępu do pamięci */ }
+        sendRecord(score);
       }
       result.innerHTML =
         '<div class="res-title">Koniec gry</div>' +
@@ -308,7 +326,7 @@
         '<span>' + ICON.flame + 'Seria <b>' + maxStreak + '</b></span>' +
         '<span>' + ICON.zap + 'Poziom <b>' + maxLevel + '</b></span>' +
         '<span>' + ICON.target + 'Trafienia <b>' + hits + '</b></span></div>' +
-        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + (record ? 'Nowy rekord!' : 'Rekord: ' + best) + '</div>';
+        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + (record ? 'Nowy rekord!' : (globalOk ? 'Rekord wszystkich: ' : 'Rekord: ') + best) + '</div>';
       hud.className = 'pop-hud';
       result.className = 'pop-result show';
       document.documentElement.classList.add('game-show');

@@ -3,3 +3,4 @@ wrangler.jsonc
 _headers
 .git
 .gitignore
+worker.js
