@@ -157,7 +157,23 @@
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
       wrap.appendChild(b);
     }
+    const fire = document.createElement('span');
+    fire.className = 'bubble b-fire';
+    fire.dataset.kind = 'fire';
+    fire.dataset.pts = '100';
+    fire.style.setProperty('--gs', '16px');
+    fire.style.setProperty('--gd', (3.2 * slowK).toFixed(1) + 's');
+    wrap.appendChild(fire);
     hero.insertBefore(wrap, hero.firstChild);
+    let nextFire = 150;
+    const hideFire = () => { fire.classList.remove('on', 'popped'); };
+    const spawnFire = () => {
+      if (fire.classList.contains('on')) return;
+      fire.style.setProperty('--x', (8 + Math.random() * 84).toFixed(1) + '%');
+      fire.style.setProperty('--sway', ((Math.random() - 0.5) * 40).toFixed(0) + 'px');
+      fire.classList.remove('popped');
+      fire.classList.add('on');
+    };
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
@@ -245,6 +261,8 @@
       maxStreak = 0;
       maxLevel = 1;
       playing = false;
+      nextFire = 150;
+      hideFire();
       document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
@@ -285,6 +303,7 @@
       }, { threshold: 0.1 }).observe(hero);
     }
     wrap.addEventListener('animationiteration', (e) => {
+      if (e.target === fire) { if (e.animationName === 'bubbleUp') hideFire(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
     wrap.addEventListener('pointerdown', (e) => {
@@ -331,6 +350,11 @@
       }
       const mult = 1 + Math.floor(streak / 5);
       let gain = (parseInt(b.dataset.pts, 10) || 1) * mult;
+      if (kind === 'fire') {
+        gain = 100;
+        hideFire();
+        say('🔥 +100!');
+      }
       if (kind === 'bonus') {
         gain = 50;
         wrap.classList.add('freeze');
@@ -346,6 +370,10 @@
       level = 1 + Math.floor(score / 100);
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
+      if (score >= nextFire) {
+        nextFire = (Math.floor(score / 150) + 1) * 150;
+        spawnFire();
+      }
       showHud();
       if (level > prevLevel) say('Poziom ' + level + '! Szybciej ⚡');
       else if (streak % 5 === 0) say(streak + ' z rzędu! ×' + (1 + Math.floor(streak / 5)));
