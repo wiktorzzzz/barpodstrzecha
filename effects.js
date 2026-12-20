@@ -553,12 +553,12 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) endGame(); });
     window.addEventListener('orientationchange', endGame);
     // Bomba przeskakuje do losowego sąsiada w nieregularnych odstępach (0,8–2,2 s)
-    // Niebieski bąbelek pojawia się co 12–22 s, gdy gracz ma już kilka punktów
+    // Niebieski bąbelek pojawia się co 40–70 s, gdy gracz ma już kilka punktów
     const iceLoop = () => {
       if (playing && score >= 20 && !document.hidden && !wrap.classList.contains('freeze')) spawnIce();
-      setTimeout(iceLoop, 12000 + Math.random() * 10000);
+      setTimeout(iceLoop, 40000 + Math.random() * 30000);
     };
-    setTimeout(iceLoop, 12000);
+    setTimeout(iceLoop, 30000);
     const bounceBombs = () => {
       if (playing && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs();
       setTimeout(bounceBombs, 800 + Math.random() * 1400);
