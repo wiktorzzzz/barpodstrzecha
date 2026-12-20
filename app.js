@@ -201,7 +201,8 @@ function updateOpenStatus() {
   }).formatToParts(new Date());
   const get = type => parts.find(p => p.type === type).value;
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
-  const hour = parseInt(get('hour'), 10) % 24 + parseInt(get('minute'), 10) / 60;
+  const sec = (parseInt(get('hour'), 10) % 24) * 3600 + parseInt(get('minute'), 10) * 60 + new Date().getSeconds();
+  const hour = sec / 3600;
   const today = openingHours[day];
 
   let text, open = false;
@@ -209,15 +210,24 @@ function updateOpenStatus() {
     text = 'Otwarte';
     open = true;
   } else {
-    text = 'Zamknięte';
+    let wait = null;
+    for (let i = 0; i < 8 && wait === null; i++) {
+      const h = openingHours[(day + i) % 7];
+      if (!h) continue;
+      const t = i * 86400 + h[0] * 3600 - sec;
+      if (t > 0) wait = t;
+    }
+    const hh = Math.floor(wait / 3600), mm = Math.floor(wait % 3600 / 60), ss = wait % 60;
+    const p = n => String(n).padStart(2, '0');
+    text = 'Zamknięte · otwarcie za ' + p(hh) + ':' + p(mm) + ':' + p(ss);
   }
-  el.textContent = text;
+  if (el.textContent !== text) el.textContent = text;
   el.classList.toggle('is-open', open);
   el.hidden = false;
 }
 
 updateOpenStatus();
-setInterval(updateOpenStatus, 60000);
+setInterval(updateOpenStatus, 1000);
 
 renderMenu();
 
