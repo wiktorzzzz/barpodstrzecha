@@ -303,7 +303,7 @@
       '<span class="hud-chip hud-score">' + ICON.star + '<b data-k="score">0</b></span>' +
       '<span class="hud-chip hud-combo">' + ICON.flame + '<b data-k="streak">0</b><em data-k="mult"></em></span>' +
       '<span class="hud-chip hud-level">' + ICON.zap + '<b data-k="level">1</b></span>' +
-      '<span class="hud-chip hud-best" title="REKORD BĄBELKÓW">' + ICON.trophy + '<small class="hud-lbl">REKORD BĄBELKÓW</small><b data-k="best">0</b></span>' +
+      '<span class="hud-chip hud-best" title="REKORD">' + ICON.trophy + '<small class="hud-lbl">REKORD</small><b data-k="best">0</b></span>' +
       '</div><div class="hud-bar"><i></i></div>';
     hero.appendChild(hud);
     const hudEl = (k) => hud.querySelector('[data-k="' + k + '"]');
@@ -365,7 +365,7 @@
       if (score > 0 && (record || top.length < 5 || score > top[top.length - 1])) sendRecord(score);
       const gap = prevBest - score;
       const bestLine = record
-        ? 'Nowy REKORD BĄBELKÓW: ' + best
+        ? 'Nowy REKORD: ' + best
         : 'Brakło ' + gap + ' pkt do rekordu (' + prevBest + ')';
       result.innerHTML =
         '<div class="res-title">Koniec gry</div>' +
