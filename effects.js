@@ -585,8 +585,29 @@
     };
     window.addEventListener('beforeunload', (e) => { if (pendingSave) { e.preventDefault(); e.returnValue = ''; } });
     const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status');
+    // Pomoc przy celowaniu: dotyk tuż obok najbliższego bąbelka (do 24 px od krawędzi) liczy się jako trafienie.
+    // Gdy najbliższy jest bomba lub atrapa, pomocy nie ma, więc nie da się trafić jej przypadkiem.
+    const ASSIST = 24;
+    const nearestBubble = (x, y) => {
+      let best = null, bd = ASSIST;
+      wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
+        const r = o.getBoundingClientRect();
+        if (!r.width) return;
+        const cs = getComputedStyle(o);
+        if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.15) return;
+        const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) - r.width / 2;
+        if (d < bd) { bd = d; best = o; }
+      });
+      return best;
+    };
     hero.addEventListener('pointerdown', (e) => {
-      if (!playing || !isFree(e.target)) return;
+      if (!isFree(e.target)) return;
+      const near = nearestBubble(e.clientX, e.clientY);
+      if (near && near.dataset.kind !== 'bomb' && near.dataset.kind !== 'decoy') {
+        near.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY }));
+        return;
+      }
+      if (!playing) return;
       registerMiss(e.clientX, e.clientY);
     });
     // W trakcie gry ekran jest zablokowany: brak przewijania, więc dotyk w puste miejsce to zawsze pudło
@@ -639,7 +660,7 @@
     wrap.addEventListener('pointerdown', (e) => {
       initAudio();
       const b = e.target.closest('.bubble');
-      if (pendingSave || !b || b.classList.contains('popped') || e.isPrimary === false) return;
+      if (pendingSave || !b || b.classList.contains('popped')) return;
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
       if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
       const { pop, plus } = burst(b);
