@@ -71,7 +71,7 @@ const menuData = [
 
 const catIcons = {
   all: 'grid', Zapiekanki: 'sandwich', Burgery: 'burger', Grill: 'flame', 'Dania gotowe': 'flame',
-  'Przekąski': 'cookie', 'Piwo lane': 'beer', 'Piwa': 'beer', 'Napoje zimne': 'cup', 'Napoje bezalkoholowe': 'leaf'
+  'Przekąski': 'cookie', 'Piwo lane': 'beer', 'Piwa': 'beer', 'Alkohole mocne': 'glass', 'Napoje zimne': 'cup', 'Napoje bezalkoholowe': 'leaf'
 };
 const svgIcon = (name) => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
@@ -83,7 +83,7 @@ const menuToggle = document.getElementById('menuToggle');
 const mainNav = document.getElementById('mainNav');
 const desktopQuery = window.matchMedia('(min-width: 1024px)');
 
-let currentCategory = 'all';
+let currentCategory = 'Zapiekanki';
 let lastFocused = null;
 
 filterBtns.forEach(btn => btn.insertAdjacentHTML('afterbegin', svgIcon(catIcons[btn.dataset.cat])));
