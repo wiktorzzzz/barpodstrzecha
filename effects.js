@@ -194,8 +194,8 @@
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
-      fire.style.setProperty('--y', (25 + Math.random() * 50).toFixed(0) + '%');
       fire.style.setProperty('--run', (wrap.offsetWidth + 80) + 'px');
+      fire.style.setProperty('--ang', Math.atan2(wrap.offsetHeight, wrap.offsetWidth) * 180 / Math.PI + 'deg');
       fire.classList.remove('popped');
       fire.classList.add('on');
     };
