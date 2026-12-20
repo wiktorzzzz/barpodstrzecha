@@ -137,15 +137,16 @@
       let tier = i % 3, kind = '';
       if (i === count - 1) kind = 'bonus';
       else if (i === count - 2 || (count > 12 && i === count - 5)) kind = 'bomb';
+      else if (i === count - 3 || (count > 12 && i === count - 4)) kind = 'decoy';
       let s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
       let dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
       b.dataset.pts = [1, 3, 8][tier];
       b.classList.add(['b-slow', 'b-mid', 'b-fast'][tier]);
       if (kind) {
         b.dataset.kind = kind;
-        b.classList.add('b-' + kind);
-        s = kind === 'bonus' ? 22 : 30;
-        dur = kind === 'bonus' ? 9 + Math.random() * 5 : 7 + Math.random() * 3;
+        b.classList.add(kind === 'decoy' ? 'b-bonus' : 'b-' + kind);
+        s = kind === 'bomb' ? 30 : 22;
+        dur = kind === 'bomb' ? 7 + Math.random() * 3 : 9 + Math.random() * 5;
       }
       const nd = 9 + Math.random() * 9;
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
@@ -216,6 +217,13 @@
     const bombs = Array.from(wrap.querySelectorAll('[data-kind=bomb]'));
     const BOMB_AT = [10, 50, 100];
     const unlockBombs = () => bombs.forEach((bm, i) => bm.classList.toggle('b-off', score < BOMB_AT[Math.min(i, 2)]));
+    // Złote bąbelki wyglądają tak samo, ale tylko jeden jest prawdziwy; reszta to atrapy (reset serii)
+    const golds = Array.from(wrap.querySelectorAll('.b-bonus'));
+    const shuffleGold = () => {
+      const real = Math.floor(Math.random() * golds.length);
+      golds.forEach((g, i) => { g.dataset.kind = i === real ? 'bonus' : 'decoy'; });
+    };
+    shuffleGold();
     const clearExtras = () => wrap.querySelectorAll('[data-extra]').forEach((el) => el.remove());
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
@@ -316,6 +324,7 @@
       hideFire();
       clearExtras();
       bombs.forEach((bm) => bm.classList.remove('b-off'));
+      shuffleGold();
       document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
@@ -411,6 +420,15 @@
         endGame();
         return;
       }
+      if (kind === 'decoy') {
+        plus.textContent = '✕ Atrapa!';
+        streak = 0;
+        say('Atrapa! Seria zerowana');
+        showHud();
+        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+        setTimeout(() => pop.remove(), 950);
+        return;
+      }
       // Każdy bąbelek (także zbity wybuchem) zwiększa serię; co 5 zbitych mnożnik rośnie o 1
       const prevMult = 1 + Math.floor(streak / 5);
       const award = (base) => {
@@ -426,7 +444,7 @@
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
-          if (o === b || o === fire || o.dataset.kind === 'bomb') return;
+          if (o === b || o === fire || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy') return;
           const r = o.getBoundingClientRect();
           if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
           if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
