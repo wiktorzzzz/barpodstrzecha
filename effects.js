@@ -151,10 +151,14 @@
         d.style.setProperty('--dy', (Math.sin(a) * dist + 8).toFixed(1) + 'px');
         pop.appendChild(d);
       }
+      const plus = document.createElement('span');
+      plus.className = 'pop-plus';
+      plus.textContent = '+1';
+      pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
       if (navigator.vibrate) navigator.vibrate(12);
-      setTimeout(() => pop.remove(), 700);
+      setTimeout(() => pop.remove(), 950);
     });
     const setRise = () => wrap.style.setProperty('--rise', hero.offsetHeight + 'px');
     setRise();

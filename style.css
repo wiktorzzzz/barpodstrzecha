@@ -644,6 +644,16 @@ section { padding-block: var(--space-section); }
   background: radial-gradient(circle at 35% 35%, #fff8e2, #f6c453); box-shadow: 0 0 6px rgba(246, 196, 83, 0.9);
   animation: popDrop 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
+.pop-plus {
+  position: absolute; left: 0; top: 0; font: 800 1.1rem/1 var(--font-body, 'Montserrat', sans-serif);
+  color: #ffe9a8; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 10px rgba(246, 196, 83, 0.9);
+  white-space: nowrap; animation: popPlus 0.9s ease-out forwards;
+}
+@keyframes popPlus {
+  0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+  20% { transform: translate(-50%, -90%) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%, -260%) scale(1); opacity: 0; }
+}
 @keyframes popRing { to { transform: scale(var(--ps, 4)); opacity: 0; } }
 @keyframes popDrop {
   0% { transform: translate(0, 0) scale(1); opacity: 1; }
