@@ -720,7 +720,7 @@ section { padding-block: var(--space-section); }
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
   color: #fff1c2; font-family: 'Montserrat', sans-serif; opacity: 0; visibility: hidden;
 }
-.pop-result.show { visibility: visible; animation: resultIn 3.6s ease-out forwards; }
+.pop-result.show { visibility: visible; animation: resultIn 0.5s ease-out forwards; }
 .res-title { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: #cdbfb0; }
 .res-score { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 0.4rem 0 0.8rem; font-weight: 800; }
 .res-score .hud-i { width: 1.6rem; height: 1.6rem; color: #f6c453; fill: rgba(246, 196, 83, 0.3); }
@@ -735,7 +735,7 @@ section { padding-block: var(--space-section); }
 .res-best { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.9rem; color: #d9b36a; }
 .res-best .hud-i { width: 1.1em; height: 1.1em; }
 .res-best.new { color: #ffd45e; padding: 0.35rem 0.8rem; border-radius: 999px; background: rgba(246, 196, 83, 0.16); border: 1px solid rgba(246, 196, 83, 0.5); }
-@keyframes resultIn { 0% { transform: scale(0.8); opacity: 0; } 8% { transform: scale(1.04); opacity: 1; } 14% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes resultIn { 0% { transform: scale(0.8); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes hudBump { 50% { transform: scale(1.08); } }
 .pop-miss {
   position: absolute; z-index: 3; pointer-events: none; white-space: nowrap;
@@ -975,3 +975,25 @@ html.game-lock .hero { touch-action: none; }
 .bubbles.playing .bubble.b-mid { filter: opacity(0.7); }
 .hud-lbl { font: 700 0.62rem/1 'Montserrat', sans-serif; letter-spacing: 0.04em; opacity: 0.85; white-space: nowrap; }
 @media (max-width: 480px) { .hud-lbl { display: none; } }
+/* Karta końcowa: wynik do pobicia, TOP 5, restart */
+.res-mine { margin-top: 0.55rem; font-size: 0.8rem; color: #cdbfb0; }
+.res-mine b { color: #fff1c2; }
+.res-top { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 0.6rem; margin-top: 0.55rem; font-size: 0.78rem; color: #cdbfb0; }
+.res-top:empty { display: none; }
+.res-top b { flex-basis: 100%; letter-spacing: 0.14em; color: #d9b36a; font-size: 0.7rem; }
+.res-again {
+  pointer-events: auto; cursor: pointer; margin-top: 0.8rem; min-height: 44px; padding: 0.6rem 1.6rem; border: 0; border-radius: 999px;
+  font: 800 0.95rem/1 'Montserrat', sans-serif; color: #2b1a10; background: linear-gradient(180deg, #ffd45e, #f0a93a);
+  box-shadow: 0 6px 18px rgba(240, 169, 58, 0.35);
+}
+.res-again:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+/* Fala bonusowa: bomby znikają */
+.bubbles.playing.wave .bubble.b-bomb { visibility: hidden; pointer-events: none; }
+
+/* Wyższe poziomy: bomby zygzakują */
+.bubbles.playing.hard .bubble.b-bomb {
+  animation: bubbleUp calc(var(--gd) / var(--spd, 1)) linear var(--delay) infinite, bombPulse calc(0.8s / var(--spd, 1)) ease-in-out infinite, bombZig 0.9s ease-in-out infinite alternate;
+}
+.bubbles.playing.hard2 .bubble.b-bomb { --zig: 56px; }
+@keyframes bombZig { from { translate: calc(var(--zig, 28px) * -1) 0; } to { translate: var(--zig, 28px) 0; } }

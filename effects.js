@@ -203,8 +203,8 @@
     let nextFire = 150;
     let fireBase = 500;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
-    const spawnExtras = () => {
-      for (let k = 0; k < 1 && wrap.querySelectorAll('[data-extra]').length < 40; k++) {
+    const spawnExtras = (n = 1) => {
+      for (let k = 0; k < n && wrap.querySelectorAll('[data-extra]').length < 60; k++) {
         const tier = Math.floor(Math.random() * 3);
         const b = document.createElement('span');
         b.className = 'bubble ' + ['b-slow', 'b-mid', 'b-fast'][tier];
@@ -233,6 +233,14 @@
     };
     shuffleGold();
     const clearExtras = () => wrap.querySelectorAll('[data-extra]').forEach((el) => el.remove());
+    // Fala bonusowa co 500 pkt: bomby znikają na 6 s, a z dołu leci gęsty rój bąbelków
+    const bonusWave = () => {
+      say('🌊 Fala bonusowa!');
+      wrap.classList.add('wave');
+      clearTimeout(waveT);
+      waveT = setTimeout(() => wrap.classList.remove('wave'), 6000);
+      for (let k = 0; k < 6; k++) setTimeout(() => { if (playing) spawnExtras(3); }, k * 350);
+    };
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
@@ -253,7 +261,8 @@
       iceT = setTimeout(hideIce, 3000 + Math.random() * 1000);
     };
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
-    let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
+    let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
+    try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     // Wspólny rekord wszystkich graczy (tylko wynik, bez danych osób) z /api/record
     let globalOk = false;
@@ -263,6 +272,7 @@
         if (typeof d.best !== 'number') return;
         globalOk = true;
         best = d.best;
+        if (Array.isArray(d.top)) top = d.top;
         if (!playing) hudEl('best').textContent = best;
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
@@ -270,7 +280,13 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ score: value })
-    }).catch(() => { /* ignoruj */ });
+    }).then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => { if (Array.isArray(d.top)) { top = d.top; renderTop(); } })
+      .catch(() => { /* ignoruj */ });
+    const renderTop = () => {
+      const el = result.querySelector('.res-top');
+      if (el && top.length) el.innerHTML = '<b>TOP 5</b>' + top.map((v, i) => '<span>' + (i + 1) + '. ' + v + '</span>').join('');
+    };
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
       star: svg('<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/>'),
@@ -314,6 +330,8 @@
     const speed = () => {
       const f = Math.min(6, 1 + (level - 1) * 0.5);
       wrap.style.setProperty('--spd', f.toFixed(2));
+      wrap.classList.toggle('hard', level >= 4);
+      wrap.classList.toggle('hard2', level >= 7);
     };
     const showHud = () => {
       clearTimeout(hideT);
@@ -334,11 +352,21 @@
     const endGame = () => {
       if (!playing) return;
       const record = score > best;
+      const prevBest = best;
       if (record) {
         best = score;
         try { localStorage.setItem('bpsBest', String(best)); } catch (err) { /* brak dostępu do pamięci */ }
-        sendRecord(score);
       }
+      const isMine = score > mine;
+      if (isMine) {
+        mine = score;
+        try { localStorage.setItem('bpsMine', String(mine)); } catch (err) { /* brak dostępu do pamięci */ }
+      }
+      if (score > 0 && (record || top.length < 5 || score > top[top.length - 1])) sendRecord(score);
+      const gap = prevBest - score;
+      const bestLine = record
+        ? 'Nowy REKORD BĄBELKÓW: ' + best
+        : 'Brakło ' + gap + ' pkt do rekordu (' + prevBest + ')';
       result.innerHTML =
         '<div class="res-title">Koniec gry</div>' +
         '<div class="res-score">' + ICON.star + '<span>' + score + '</span><small>pkt</small></div>' +
@@ -346,8 +374,18 @@
         '<span>' + ICON.flame + 'Seria <b>' + maxStreak + '</b></span>' +
         '<span>' + ICON.zap + 'Poziom <b>' + maxLevel + '</b></span>' +
         '<span>' + ICON.target + 'Trafienia <b>' + hits + '</b></span></div>' +
-        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + (record ? 'Nowy REKORD BĄBELKÓW: ' + best : 'REKORD BĄBELKÓW: ' + best) + '</div>';
-      hud.className = 'pop-hud';
+        '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + bestLine + '</div>' +
+        '<div class="res-mine">Twój najlepszy: <b>' + mine + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
+        '<div class="res-top"></div>' +
+        '<button type="button" class="res-again">Jeszcze raz</button>';
+      renderTop();
+      const again = result.querySelector('.res-again');
+      again.addEventListener('click', () => {
+        clearTimeout(hideT);
+        result.className = 'pop-result';
+        document.documentElement.classList.remove('game-show');
+        say('Zbijaj bąbelki!');
+      });      hud.className = 'pop-hud';
       result.className = 'pop-result show';
       document.documentElement.classList.add('game-show');
       streak = 0;
@@ -358,6 +396,9 @@
       maxLevel = 1;
       playing = false;
       nextFire = 150;
+      nextWave = 500;
+      clearTimeout(waveT);
+      wrap.classList.remove('wave');
       fireBase = 500;
       hideFire();
       hideIce();
@@ -372,7 +413,7 @@
       hideT = setTimeout(() => {
         result.className = 'pop-result';
         document.documentElement.classList.remove('game-show');
-      }, 3600);
+      }, 15000);
     };
     const registerMiss = (x, y) => {
       if (!playing) return;
@@ -542,6 +583,10 @@
       plus.textContent = '+' + gain;
       unlockBombs();
       if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras();
+      if (score >= nextWave) {
+        nextWave += 500;
+        bonusWave();
+      }
       if (score >= nextFire) {
         nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
         spawnFire();
