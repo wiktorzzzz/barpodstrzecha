@@ -302,6 +302,59 @@
     const cf = new Intl.NumberFormat('pl-PL', { notation: 'compact', maximumFractionDigits: 2 });
     const fmt = (n) => nf.format(n);
     const fmtHud = (n) => (n >= 1e6 ? cf.format(n) : nf.format(n));
+    // Dźwięki syntezowane w przeglądarce (bez plików); włączane dopiero po pierwszym dotknięciu, z przyciskiem wyciszenia
+    let muted = false;
+    try { muted = localStorage.getItem('bpsMute') === '1'; } catch (err) { /* brak dostępu do pamięci */ }
+    let actx = null;
+    const tone = (freq, dur, type, vol, delay, slide) => {
+      if (muted || !actx) return;
+      const t0 = actx.currentTime + (delay || 0);
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t0);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(actx.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    };
+    const sfx = (name, n) => {
+      if (name === 'pop') tone(420 * Math.pow(1.06, Math.min(n || 0, 18)), 0.12, 'triangle', 0.1, 0, 900 * Math.pow(1.06, Math.min(n || 0, 18)));
+      else if (name === 'bomb') { tone(160, 0.5, 'sawtooth', 0.18, 0, 40); tone(90, 0.6, 'square', 0.1, 0, 30); }
+      else if (name === 'decoy') tone(220, 0.25, 'square', 0.08, 0, 110);
+      else if (name === 'shield') { tone(520, 0.12, 'sine', 0.12); tone(780, 0.2, 'sine', 0.12, 0.1); }
+      else if (name === 'level') [523, 659, 784, 1046].forEach((fq, i) => tone(fq, 0.16, 'triangle', 0.11, i * 0.08));
+      else if (name === 'fire') tone(200, 0.45, 'sawtooth', 0.12, 0, 900);
+      else if (name === 'ice') { tone(1200, 0.3, 'sine', 0.1, 0, 600); tone(1800, 0.3, 'sine', 0.06, 0.05, 900); }
+      else if (name === 'record') [392, 523, 659, 784, 1046].forEach((fq, i) => tone(fq, 0.22, 'triangle', 0.12, i * 0.1));
+    };
+    const sndBtn = document.createElement('button');
+    sndBtn.type = 'button';
+    sndBtn.className = 'snd-btn';
+    const SND_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+    const SND_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg>';
+    const paintSnd = () => {
+      sndBtn.innerHTML = muted ? SND_OFF : SND_ON;
+      sndBtn.setAttribute('aria-label', muted ? 'Włącz dźwięk gry' : 'Wycisz dźwięk gry');
+      sndBtn.setAttribute('aria-pressed', String(muted));
+    };
+    paintSnd();
+    sndBtn.addEventListener('click', () => {
+      muted = !muted;
+      try { localStorage.setItem('bpsMute', muted ? '1' : '0'); } catch (err) { /* brak dostępu do pamięci */ }
+      paintSnd();
+    });
+    hero.appendChild(sndBtn);
+    const initAudio = () => {
+      if (!actx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) { try { actx = new AC(); } catch (err) { actx = null; } }
+      }
+      if (actx && actx.state === 'suspended') actx.resume();
+    };
     let globalOk = false;
     let pendingSave = false;
     const normTop = (a) => a.map((e) => (typeof e === 'number' ? { s: e, n: '' } : e)).filter((e) => e && typeof e.s === 'number');
@@ -428,6 +481,7 @@
       const needName = inTop && globalOk;
       if (score > 0 && !needName && inTop) sendRecord(score, getName());
       const finalScore = score;
+      if (record) setTimeout(() => sfx('record'), 500);
       const gap = prevBest - score;
       const bestLine = record
         ? 'Nowy REKORD: ' + fmt(best)
@@ -576,6 +630,7 @@
       return { pop, plus };
     };
     wrap.addEventListener('pointerdown', (e) => {
+      initAudio();
       const b = e.target.closest('.bubble');
       if (pendingSave || !b || b.classList.contains('popped') || e.isPrimary === false) return;
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
@@ -592,6 +647,7 @@
       if (kind === 'bomb' && shield) {
         shield = false;
         unlock('shield');
+        sfx('shield');
         plus.textContent = '🛡 Uratowany!';
         say('🛡 Tarcza zablokowała bombę');
         if (navigator.vibrate) navigator.vibrate([20, 30, 60]);
@@ -600,6 +656,7 @@
         return;
       }
       if (kind === 'bomb') {
+        sfx('bomb');
         plus.textContent = '💣 Bomba!';
         if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
         setTimeout(() => pop.remove(), 950);
@@ -622,6 +679,7 @@
         return;
       }
       if (kind === 'decoy') {
+        sfx('decoy');
         plus.textContent = '✕ Atrapa!';
         streak = Math.floor(streak / 2);
         say('Atrapa! Seria o połowę mniej');
@@ -642,6 +700,7 @@
       let gain = 0;
       if (kind === 'fire') {
         unlock('fire');
+        sfx('fire');
         gain = award(fireBase);
         fireBase = Math.min(MAX_PTS / 16, fireBase * 2);
         hideFire();
@@ -664,6 +723,7 @@
         say('🛡 Tarcza! Chroni przed jedną bombą');
       } else if (kind === 'ice') {
         unlock('ice');
+        sfx('ice');
         gain = award(50);
         hideIce();
         const wr = wrap.getBoundingClientRect();
@@ -705,6 +765,8 @@
         spawnFire();
       }
       showHud();
+      if (level > prevLevel) sfx('level');
+      else if (kind !== 'fire' && kind !== 'ice') sfx('pop', streak);
       if (level > prevLevel) say(level >= MAX_LVL ? 'MAX poziom 100! 🔥' : 'Poziom ' + level + '! Szybciej ⚡');
       else if (multOf(streak) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (multOf(streak)));
       if (navigator.vibrate) navigator.vibrate(12);
