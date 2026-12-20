@@ -165,7 +165,7 @@
     fire.style.setProperty('--gd', (3.2 * slowK).toFixed(1) + 's');
     wrap.appendChild(fire);
     hero.insertBefore(wrap, hero.firstChild);
-    let nextFire = 150;
+    let nextFire = 200;
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
@@ -261,7 +261,7 @@
       maxStreak = 0;
       maxLevel = 1;
       playing = false;
-      nextFire = 150;
+      nextFire = 200;
       hideFire();
       document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
@@ -388,7 +388,7 @@
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
       if (score >= nextFire) {
-        nextFire = (Math.floor(score / 150) + 1) * 150;
+        nextFire = (Math.floor(score / 200) + 1) * 200;
         spawnFire();
       }
       showHud();
