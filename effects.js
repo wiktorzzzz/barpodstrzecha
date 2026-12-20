@@ -126,24 +126,24 @@
       wrap.appendChild(b);
     }
     hero.insertBefore(wrap, hero.firstChild);
-    let streak = 0, hideT = 0;
+    let streak = 0, score = 0, hideT = 0;
     const hud = document.createElement('div');
     hud.className = 'pop-hud';
     hud.setAttribute('aria-hidden', 'true');
     hero.appendChild(hud);
-    const showHud = () => {
+    const showHud = (mult) => {
       clearTimeout(hideT);
       hud.className = 'pop-hud live';
-      hud.textContent = 'Seria: ' + streak;
-      hud.classList.remove('bump');
+      hud.textContent = 'Punkty: ' + score + (mult > 1 ? '  ×' + mult : '');
       void hud.offsetWidth;
       hud.classList.add('bump');
     };
     hero.addEventListener('pointerdown', (e) => {
       if (!streak || e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
       hud.className = 'pop-hud result';
-      hud.textContent = 'Wynik: ' + streak;
+      hud.textContent = 'Wynik: ' + score + ' pkt';
       streak = 0;
+      score = 0;
       hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 2600);
     });
     wrap.addEventListener('animationiteration', (e) => {
@@ -178,8 +178,13 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
+      const dur = parseFloat(b.style.getPropertyValue('--d')) || 10;
+      const mult = 1 + Math.floor(streak / 5);
+      const gain = Math.max(1, Math.round(1 + (19.5 - dur) / 19.5 * 4)) * mult;
       streak++;
-      showHud();
+      score += gain;
+      plus.textContent = '+' + gain;
+      showHud(mult);
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
     });
