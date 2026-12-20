@@ -177,15 +177,15 @@
       toast.className = 'pop-toast show';
       toastT = setTimeout(() => { toast.className = 'pop-toast'; }, 1300);
     };
-    // Do 100 pkt tempo rośnie z poziomem; od 100 do 1000 pkt płynnie od ×2 do ×6
+    // Co 100 pkt nowy poziom: tempo +0,5 (×1 → ×6 przy 1000 pkt)
     const speed = () => {
-      const f = score > 100 ? 2 + 4 * (Math.min(score, 1000) - 100) / 900 : 1 + (level - 1) * 0.15;
+      const f = Math.min(6, 1 + (level - 1) * 0.5);
       wrap.style.setProperty('--spd', f.toFixed(2));
     };
     const showHud = (mult) => {
       clearTimeout(hideT);
       hud.className = 'pop-hud live';
-      hud.textContent = 'Poziom ' + level + ' · Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (score > 100 ? '  ⚡' : '') + (best ? ' · Rekord: ' + best : '');
+      hud.textContent = 'Poziom ' + level + ' · Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (level > 1 ? '  ⚡' : '') + (best ? ' · Rekord: ' + best : '');
       speed();
       void hud.offsetWidth;
       hud.classList.add('bump');
@@ -296,10 +296,10 @@
       const prevLevel = level;
       streak++;
       score += gain;
-      level = 1 + Math.floor(score / 50);
+      level = 1 + Math.floor(score / 100);
       plus.textContent = '+' + gain;
       showHud(mult);
-      if (level > prevLevel) say('Poziom ' + level + '!');
+      if (level > prevLevel) say('Poziom ' + level + '! Szybciej ⚡');
       else if (streak % 5 === 0) say(streak + ' z rzędu! ×' + (1 + Math.floor(streak / 5)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
