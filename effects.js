@@ -177,7 +177,11 @@
       toast.className = 'pop-toast show';
       toastT = setTimeout(() => { toast.className = 'pop-toast'; }, 1300);
     };
-    const speed = () => wrap.style.setProperty('--spd', Math.min(3, (1 + (level - 1) * 0.15) * (score > 100 ? 2 : 1)).toFixed(2));
+    // Do 100 pkt tempo rośnie z poziomem; od 100 do 1000 pkt płynnie od ×2 do ×6
+    const speed = () => {
+      const f = score > 100 ? 2 + 4 * (Math.min(score, 1000) - 100) / 900 : 1 + (level - 1) * 0.15;
+      wrap.style.setProperty('--spd', f.toFixed(2));
+    };
     const showHud = (mult) => {
       clearTimeout(hideT);
       hud.className = 'pop-hud live';
