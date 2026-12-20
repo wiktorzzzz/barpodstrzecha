@@ -319,11 +319,11 @@ section { padding-block: var(--space-section); }
 .click-hint { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--accent-green); }
 .click-hint .icon { width: 16px; height: 16px; }
 
-/* ===== TRANSMISJE & REZERWACJE ===== */
+/* ===== REZERWACJE ===== */
 .features-section { background: linear-gradient(135deg, var(--wood-dark), var(--wood-darker)); color: #fff; }
 .features-section h3 { color: #fff; }
 
-.features-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
+.features-grid { display: grid; grid-template-columns: 1fr; gap: var(--space-3); max-width: 760px; margin-inline: auto; }
 
 .feature-box {
   padding: clamp(1.5rem, 4vw, 2.5rem);
@@ -477,7 +477,6 @@ section { padding-block: var(--space-section); }
   .hero-buttons { flex-direction: row; justify-content: center; }
   .gallery-grid { grid-template-columns: repeat(2, 1fr); }
   .menu-grid { grid-template-columns: repeat(2, 1fr); }
-  .features-grid { grid-template-columns: repeat(2, 1fr); }
   .category-filters { flex-wrap: wrap; justify-content: center; overflow: visible; margin-inline: 0; padding: 0.6rem 0; }
 }
 
