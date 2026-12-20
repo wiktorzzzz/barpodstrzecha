@@ -645,6 +645,18 @@ section { padding-block: var(--space-section); }
   background: radial-gradient(circle at 35% 35%, #fff8e2, #f6c453); box-shadow: 0 0 6px rgba(246, 196, 83, 0.9);
   animation: popDrop 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
+.pop-hud {
+  position: absolute; left: 50%; top: 1rem; translate: -50% 0; z-index: 3; pointer-events: none;
+  padding: 0.45rem 1.1rem; border-radius: 999px; font: 800 clamp(0.95rem, 2.4vw, 1.2rem)/1 'Montserrat', sans-serif;
+  color: #ffe9a8; background: rgba(38, 24, 21, 0.78); border: 1px solid rgba(246, 196, 83, 0.6);
+  box-shadow: 0 0 18px rgba(246, 196, 83, 0.35); opacity: 0; transition: opacity 0.3s;
+  font-variant-numeric: tabular-nums;
+}
+.pop-hud.live, .pop-hud.result { opacity: 1; }
+.pop-hud.bump { animation: hudBump 0.25s ease-out; }
+.pop-hud.result { top: 50%; translate: -50% -50%; font-size: clamp(1.6rem, 6vw, 3rem); padding: 0.8rem 1.8rem; animation: hudResult 2.6s ease-out forwards; }
+@keyframes hudBump { 50% { transform: scale(1.18); } }
+@keyframes hudResult { 0% { transform: scale(0.6); opacity: 0; } 12% { transform: scale(1.1); opacity: 1; } 20% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 .pop-plus {
   position: absolute; left: 0; top: 0; font: 800 1.1rem/1 var(--font-body, 'Montserrat', sans-serif);
   color: #ffe9a8; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 10px rgba(246, 196, 83, 0.9);
