@@ -485,7 +485,7 @@ section { padding-block: var(--space-section); }
 @media (max-width: 900px) and (orientation: portrait) {
   .hero { min-height: calc(100vh - var(--header-real, var(--header-h))); }
   @supports (height: 100svh) { .hero { min-height: calc(100svh - var(--header-real, var(--header-h))); } }
-  @supports (height: 100dvh) { .hero { min-height: calc(100dvh - var(--header-real, var(--header-h)) + 2px); margin-bottom: -1px; } }
+  @supports (height: 100dvh) { .hero { min-height: calc(var(--app-h, 100dvh) - var(--header-real, var(--header-h)) + 2px); margin-bottom: -1px; } }
 }
 @media (orientation: landscape) and (max-height: 500px) {
   .hero { min-height: auto; padding-block: 2.5rem; }

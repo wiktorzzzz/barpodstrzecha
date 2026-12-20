@@ -4,7 +4,16 @@
   if (siteHeader) {
     const setHeaderH = () => document.documentElement.style.setProperty('--header-real', siteHeader.offsetHeight + 'px');
     setHeaderH();
-    window.addEventListener('resize', setHeaderH, { passive: true });
+    // Największa widziana wysokość okna (pasek adresu schowany) – baner pokrywa ją na każdym telefonie
+    let appH = 0, lastW = innerWidth;
+    const setAppH = () => {
+      if (innerWidth !== lastW) { appH = 0; lastW = innerWidth; }
+      appH = Math.max(appH, innerHeight, document.documentElement.clientHeight);
+      document.documentElement.style.setProperty('--app-h', appH + 'px');
+    };
+    setAppH();
+    window.addEventListener('resize', setAppH, { passive: true });
+    window.addEventListener('orientationchange', () => { appH = 0; setTimeout(setAppH, 250); });    window.addEventListener('resize', setHeaderH, { passive: true });
     window.addEventListener('orientationchange', setHeaderH);
   }
   // Blokada przybliżania: iOS (gesty), pinch, Ctrl+kółko, Ctrl +/-/0, podwójne dotknięcie
