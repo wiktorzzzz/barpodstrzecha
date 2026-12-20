@@ -215,7 +215,7 @@
         const s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
         const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
         b.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
-        b.style.setProperty('--gs', s.toFixed(0) + 'px');
+        b.style.setProperty('--gs', (s * Math.max(0.7, 1 - (level - 1) * 0.003)).toFixed(0) + 'px');
         b.style.setProperty('--gd', (dur * slowK).toFixed(1) + 's');
         b.style.setProperty('--d', '10s');
         b.style.setProperty('--delay', (-Math.random() * 0.8).toFixed(2) + 's');
@@ -290,7 +290,7 @@
     lvlFx.className = 'lvl-fx';
     lvlFx.setAttribute('aria-hidden', 'true');
     hero.insertBefore(lvlFx, hero.firstChild);
-    const setLvlFx = () => hero.style.setProperty('--gl', Math.min(1, (level - 1) / 12).toFixed(2));
+    const setLvlFx = () => hero.style.setProperty('--gl', Math.min(1, (level - 1) / 99).toFixed(2));
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
     try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
@@ -379,11 +379,12 @@
       toast.className = 'pop-toast show';
       toastT = setTimeout(() => { toast.className = 'pop-toast'; }, 1300);
     };
-    // Co 100 pkt nowy poziom: tempo +0,5 (×1 → ×6 przy 1000 pkt)
+    // Co 100 pkt nowy poziom (do 100): tempo, szybkość płomienia, liczba bąbelków i ich rozmiar rosną z poziomem
+    const MAX_LVL = 100;
     const speed = () => {
-      const f = Math.min(6, 1 + (level - 1) * 0.5);
+      const f = level <= 11 ? 1 + (level - 1) * 0.5 : Math.min(12, 6 + (level - 11) * 0.07);
       wrap.style.setProperty('--spd', f.toFixed(2));
-      wrap.style.setProperty('--fspd', Math.min(2.5, 1 + (level - 1) * 0.15).toFixed(2));
+      wrap.style.setProperty('--fspd', (level <= 11 ? 1 + (level - 1) * 0.15 : Math.min(4, 2.5 + (level - 11) * 0.017)).toFixed(2));
       wrap.classList.toggle('hard', level >= 4);
       wrap.classList.toggle('hard2', level >= 7);
     };
@@ -394,9 +395,9 @@
       hudEl('score').textContent = score;
       hudEl('streak').textContent = streak;
       hudEl('mult').textContent = '×' + mult + ' · ' + (mult >= 10 ? 'MAX' : (streak % 4) + '/4');
-      hudEl('level').textContent = level;
+      hudEl('level').textContent = level >= MAX_LVL ? 'MAX' : level;
       hudEl('best').textContent = Math.max(best, score);
-      hudBar.style.setProperty('width', (level >= 11 ? 100 : score % 100) + '%');
+      hudBar.style.setProperty('width', (level >= MAX_LVL ? 100 : score % 100) + '%');
       hudCombo.classList.toggle('hot', streak >= 4);
       hudShield.hidden = !shield;
       hud.className = 'pop-hud live';
@@ -682,13 +683,13 @@
       }
       const prevLevel = level;
       maxStreak = Math.max(maxStreak, streak);
-      level = 1 + Math.floor(score / 100);
+      level = Math.min(MAX_LVL, 1 + Math.floor(score / 100));
       maxLevel = Math.max(maxLevel, level);
       setLvlFx();
       plus.textContent = '+' + gain + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
       unlockBombs();
       checkAch();
-      if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras();
+      if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras(1 + Math.floor((level - 1) / 25));
       if (score >= nextWave) {
         nextWave += 500;
         bonusWave();
@@ -698,7 +699,7 @@
         spawnFire();
       }
       showHud();
-      if (level > prevLevel) say('Poziom ' + level + '! Szybciej ⚡');
+      if (level > prevLevel) say(level >= MAX_LVL ? 'MAX poziom 100! 🔥' : 'Poziom ' + level + '! Szybciej ⚡');
       else if (multOf(streak) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (multOf(streak)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
