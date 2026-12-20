@@ -635,6 +635,7 @@ section { padding-block: var(--space-section); }
 .bubble::after { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
 .bubble.b-mid { border-color: rgba(255, 190, 120, 0.55); }
 .bubble.b-fast { border-color: rgba(255, 150, 110, 0.8); }
+.bubbles.turbo .bubble { animation-duration: calc(var(--d) / 2); }
 .bubble.popped { visibility: hidden; pointer-events: none; }
 .pop { position: absolute; width: 0; height: 0; pointer-events: none; }
 .pop-ring {

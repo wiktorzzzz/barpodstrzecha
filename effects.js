@@ -138,7 +138,8 @@
     const showHud = (mult) => {
       clearTimeout(hideT);
       hud.className = 'pop-hud live';
-      hud.textContent = 'Punkty: ' + score + (mult > 1 ? '  ×' + mult : '');
+      hud.textContent = 'Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (score > 100 ? '  ⚡' : '');
+      wrap.classList.toggle('turbo', score > 100);
       void hud.offsetWidth;
       hud.classList.add('bump');
     };
@@ -158,6 +159,7 @@
       hud.textContent = 'Wynik: ' + score + ' pkt';
       streak = 0;
       score = 0;
+      wrap.classList.remove('turbo');
       hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 2600);
     });
     wrap.addEventListener('animationiteration', (e) => {
