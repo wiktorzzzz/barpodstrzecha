@@ -240,13 +240,16 @@
       fire.classList.remove('popped');
       fire.classList.add('on');
     };
-    const hideIce = () => { ice.classList.remove('on', 'popped'); };
+    let iceT = 0;
+    const hideIce = () => { clearTimeout(iceT); ice.classList.remove('on', 'popped'); };
     const spawnIce = () => {
       if (ice.classList.contains('on')) return;
       ice.style.setProperty('--run', (wrap.offsetWidth + 80) + 'px');
       ice.style.setProperty('--rise', wrap.offsetHeight + 'px');
       ice.classList.remove('popped');
       ice.classList.add('on');
+      clearTimeout(iceT);
+      iceT = setTimeout(hideIce, 9000);
     };
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
