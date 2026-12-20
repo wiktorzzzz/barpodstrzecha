@@ -649,7 +649,7 @@ section { padding-block: var(--space-section); }
 .bubbles.playing .bubble.b-bomb {
   border-color: rgba(255, 90, 90, 0.95); border-width: 2px;
   background: radial-gradient(circle at 30% 30%, rgba(255, 190, 190, 0.8), rgba(200, 30, 30, 0.7) 70%);
-  animation: bubbleUp calc(var(--gd) / var(--spd, 1)) linear var(--delay) infinite, bombPulse 0.7s ease-in-out infinite;
+  animation: bubbleUp calc(var(--gd) / var(--spd, 1)) linear var(--delay) infinite, bombPulse calc(0.8s / var(--spd, 1)) ease-in-out infinite;
 }
 @keyframes bombPulse {
   0%, 100% { scale: 1; box-shadow: 0 0 6px 1px rgba(255, 60, 60, 0.5); }
