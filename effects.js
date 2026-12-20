@@ -197,7 +197,7 @@
     ice.dataset.kind = 'ice';
     ice.dataset.pts = '50';
     ice.style.setProperty('--gs', '14px');
-    ice.style.setProperty('--gd', (2.4 * slowK).toFixed(1) + 's');
+    ice.style.setProperty('--gd', (1.7 * slowK).toFixed(1) + 's');
     wrap.appendChild(ice);
     hero.insertBefore(wrap, hero.firstChild);
     let nextFire = 150;
