@@ -1,5 +1,5 @@
 const MAX_SCORE = Number.MAX_SAFE_INTEGER;
-const TOP_N = 5;
+const TOP_N = 3;
 
 const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f\u007f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
