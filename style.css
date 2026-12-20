@@ -911,7 +911,7 @@ html.game-lock .hero { touch-action: none; }
   display: block; border: 0; left: 0;
   background: radial-gradient(circle at 50% 65%, #fff7b0 0 25%, #ffb12b 50%, #ff4d12 80%);
   box-shadow: 0 0 10px 3px rgba(255, 120, 20, 0.9), 0 0 22px 8px rgba(255, 70, 0, 0.5);
-  animation: fireAcross calc(var(--gd) / var(--spd, 1)) linear 0s infinite, fireFlicker 0.18s ease-in-out infinite alternate;
+  animation: fireAcross calc(var(--gd) * 1.8 / var(--fspd, 1)) linear 0s infinite, fireFlicker 0.18s ease-in-out infinite alternate;
 }
 .bubbles.playing .bubble.b-fire.on::before {
   content: ''; position: absolute; right: 70%; top: 50%; width: 220%; height: 70%; translate: 0 -50%; rotate: calc(var(--ang, 0deg) * -1); transform-origin: 100% 50%;
