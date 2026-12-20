@@ -260,6 +260,7 @@
       clearTimeout(iceT);
       iceT = setTimeout(hideIce, 3000 + Math.random() * 1000);
     };
+    const multOf = (s) => Math.min(10, 1 + Math.floor(s / 4));
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
     try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
@@ -336,14 +337,14 @@
     const showHud = () => {
       clearTimeout(hideT);
       result.className = 'pop-result';
-      const mult = 1 + Math.floor(streak / 5);
+      const mult = multOf(streak);
       hudEl('score').textContent = score;
       hudEl('streak').textContent = streak;
-      hudEl('mult').textContent = mult > 1 ? '×' + mult : '';
+      hudEl('mult').textContent = '×' + mult + ' · ' + (mult >= 10 ? 'MAX' : (streak % 4) + '/4');
       hudEl('level').textContent = level;
       hudEl('best').textContent = Math.max(best, score);
       hudBar.style.setProperty('width', (level >= 11 ? 100 : score % 100) + '%');
-      hudCombo.classList.toggle('hot', streak >= 5);
+      hudCombo.classList.toggle('hot', streak >= 4);
       hud.className = 'pop-hud live';
       speed();
       void hud.offsetWidth;
@@ -518,17 +519,17 @@
       }
       if (kind === 'decoy') {
         plus.textContent = '✕ Atrapa!';
-        streak = 0;
-        say('Atrapa! Seria zerowana');
+        streak = Math.floor(streak / 2);
+        say('Atrapa! Seria o połowę mniej');
         showHud();
         if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
         setTimeout(() => pop.remove(), 950);
         return;
       }
-      // Każdy bąbelek (także zbity wybuchem) zwiększa serię; co 5 zbitych mnożnik rośnie o 1
-      const prevMult = 1 + Math.floor(streak / 5);
+      // Każdy bąbelek (także zbity wybuchem) zwiększa serię; co 4 zbite mnożnik rośnie o 1 (max ×10)
+      const prevMult = multOf(streak);
       const award = (base) => {
-        const g = base * (1 + Math.floor(streak / 5));
+        const g = base * (multOf(streak));
         streak++;
         hits++;
         score += g;
@@ -580,7 +581,7 @@
       maxStreak = Math.max(maxStreak, streak);
       level = 1 + Math.floor(score / 100);
       maxLevel = Math.max(maxLevel, level);
-      plus.textContent = '+' + gain;
+      plus.textContent = '+' + gain + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
       unlockBombs();
       if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras();
       if (score >= nextWave) {
@@ -593,7 +594,7 @@
       }
       showHud();
       if (level > prevLevel) say('Poziom ' + level + '! Szybciej ⚡');
-      else if (1 + Math.floor(streak / 5) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (1 + Math.floor(streak / 5)));
+      else if (multOf(streak) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (multOf(streak)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
     });
