@@ -331,6 +331,7 @@
     const speed = () => {
       const f = Math.min(6, 1 + (level - 1) * 0.5);
       wrap.style.setProperty('--spd', f.toFixed(2));
+      wrap.style.setProperty('--fspd', Math.min(2.5, 1 + (level - 1) * 0.15).toFixed(2));
       wrap.classList.toggle('hard', level >= 4);
       wrap.classList.toggle('hard2', level >= 7);
     };
