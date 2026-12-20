@@ -926,3 +926,19 @@ html.game-lock .hero { touch-action: none; }
   100% { transform: translate3d(var(--run), calc(var(--rise, 100vh) * -1 - 40px), 0); opacity: 0; }
 }
 .bubbles.playing .bubble.b-bomb.b-off { display: none; }
+
+/* Wybuch bomby: błysk i drżenie banera */
+.pop-flash {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background: radial-gradient(circle at 50% 55%, rgba(255, 245, 200, 0.95), rgba(255, 120, 40, 0.65) 35%, rgba(255, 40, 20, 0) 70%);
+  animation: boomFlash 0.7s ease-out forwards;
+}
+.hero.boom { animation: boomShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes boomFlash { 0% { opacity: 0; transform: scale(0.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes boomShake {
+  10%, 90% { transform: translate3d(-2px, 1px, 0); }
+  20%, 80% { transform: translate3d(4px, -2px, 0); }
+  30%, 50%, 70% { transform: translate3d(-7px, 3px, 0); }
+  40%, 60% { transform: translate3d(7px, -3px, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .hero.boom { animation: none; } }
