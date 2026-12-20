@@ -43,8 +43,6 @@
     } else if (hint) {
       hint.textContent = steps;
       hint.hidden = false;
-      const toggle = document.getElementById('menuToggle');
-      if (toggle && toggle.getAttribute('aria-expanded') === 'true') toggle.click();
       hint.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }));
