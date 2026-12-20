@@ -138,15 +138,18 @@
         s = kind === 'bonus' ? 22 : 30;
         dur = kind === 'bonus' ? 4 + Math.random() * 2 : 7 + Math.random() * 3;
       }
+      const nd = 9 + Math.random() * 9;
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
-      b.style.setProperty('--s', s.toFixed(0) + 'px');
-      b.style.setProperty('--d', (dur * slowK).toFixed(1) + 's');
-      b.style.setProperty('--delay', (-Math.random() * dur * slowK).toFixed(1) + 's');
+      b.style.setProperty('--s', (8 + Math.random() * 26).toFixed(0) + 'px');
+      b.style.setProperty('--d', nd.toFixed(1) + 's');
+      b.style.setProperty('--delay', (-Math.random() * nd).toFixed(1) + 's');
+      b.style.setProperty('--gs', s.toFixed(0) + 'px');
+      b.style.setProperty('--gd', (dur * slowK).toFixed(1) + 's');
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
       wrap.appendChild(b);
     }
     hero.insertBefore(wrap, hero.firstChild);
-    let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0;
+    let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0;
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     const hud = document.createElement('div');
@@ -175,7 +178,7 @@
       hud.classList.add('bump');
     };
     const endGame = () => {
-      if (!streak) return;
+      if (!playing) return;
       const record = score > best;
       if (record) {
         best = score;
@@ -186,13 +189,15 @@
       streak = 0;
       score = 0;
       level = 1;
+      playing = false;
+      wrap.classList.remove('playing');
       clearTimeout(freezeT);
       wrap.classList.remove('freeze');
       speed();
       hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 3000);
     };
     hero.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
+      if (!playing || e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
       const hr = hero.getBoundingClientRect();
       const miss = document.createElement('span');
       miss.className = 'pop-miss';
@@ -236,7 +241,11 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
-      const kind = b.dataset.kind;
+      const kind = playing ? b.dataset.kind : '';
+      if (!playing) {
+        playing = true;
+        wrap.classList.add('playing');
+      }
       if (kind === 'bomb') {
         plus.textContent = '💣 Bomba!';
         if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
