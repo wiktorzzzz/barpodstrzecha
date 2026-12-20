@@ -157,7 +157,7 @@
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
       wrap.appendChild(b);
     }
-    // Bomby lecą tuż obok zwykłych bąbelków: trudniej je ominąć i łatwiej w nie trafić\r
+    // Bomby lecą tuż obok zwykłych bąbelków: trudniej je ominąć i łatwiej w nie trafić
     const others = Array.from(wrap.children).filter((el) => !el.dataset.kind);
     wrap.querySelectorAll('[data-kind=bomb]').forEach((bm) => {
       const nb = others[Math.floor(Math.random() * others.length)];
@@ -182,7 +182,8 @@
         bm.style.setProperty('--delay', nb.style.getPropertyValue('--delay'));
         ba.currentTime = na.currentTime;
       });
-    };    const fire = document.createElement('span');
+    };
+    const fire = document.createElement('span');
     fire.className = 'bubble b-fire';
     fire.dataset.kind = 'fire';
     fire.dataset.pts = '100';
@@ -362,7 +363,9 @@
     };
     wrap.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('.bubble');
-      if (!b || b.classList.contains('popped')) return;
+      if (!b || b.classList.contains('popped') || e.isPrimary === false) return;
+      // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
+      if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
       const { pop, plus } = burst(b);
       const kind = playing ? b.dataset.kind : '';
       if (!playing) {
@@ -422,7 +425,10 @@
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
     });
-    setInterval(() => { if (playing && !wrap.classList.contains('freeze')) regroupBombs(); }, 2000);
+    // Gra kończy się, gdy użytkownik wychodzi z karty lub obraca telefon
+    document.addEventListener('visibilitychange', () => { if (document.hidden) endGame(); });
+    window.addEventListener('orientationchange', endGame);
+    setInterval(() => { if (playing && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs(); }, 2000);
     const setRise = () => wrap.style.setProperty('--rise', hero.offsetHeight + 'px');
     setRise();
     window.addEventListener('resize', setRise, { passive: true });
