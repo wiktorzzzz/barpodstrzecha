@@ -117,10 +117,10 @@
     for (let i = 0; i < count; i++) {
       const b = document.createElement('span');
       b.className = 'bubble';
-      const s = 8 + Math.random() * 26;
+      const tier = i % 3;
+      const s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
       b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
       b.style.setProperty('--s', s.toFixed(0) + 'px');
-      const tier = i % 3;
       const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
       b.dataset.pts = [1, 3, 8][tier];
       b.classList.add(['b-slow', 'b-mid', 'b-fast'][tier]);
