@@ -192,7 +192,7 @@ document.addEventListener('keydown', e => {
 });
 
 // Status otwarcia (czas Polski)
-const openingHours = { 0: [13, 22], 1: null, 2: [15, 22], 3: [13, 22], 4: [13, 22], 5: [13, 22], 6: [13, 22] };
+const openingHours = { 0: [15, 22], 1: null, 2: [13, 22], 3: [13, 22], 4: [13, 22], 5: [13, 22], 6: [13, 22] };
 
 function updateOpenStatus() {
   const el = document.getElementById('openStatus');
