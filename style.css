@@ -619,6 +619,12 @@ section { padding-block: var(--space-section); }
 }
 
 /* ===== PREMIUM ===== */
+.holiday-call {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  min-width: 44px; min-height: 44px; margin: -10px 0 -10px 2px; color: var(--accent-green);
+}
+.holiday-call .icon { width: 20px; height: 20px; }
+.holiday-call:focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 2px; border-radius: 8px; }
 /* Szklany nagłówek */
 .site-header { background: rgba(46, 30, 27, 0.9); }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
