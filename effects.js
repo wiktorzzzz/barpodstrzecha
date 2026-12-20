@@ -117,31 +117,71 @@
     for (let i = 0; i < count; i++) {
       const b = document.createElement('span');
       b.className = 'bubble';
-      const tier = i % 3;
-      const s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
-      b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
-      b.style.setProperty('--s', s.toFixed(0) + 'px');
-      const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
+      let tier = i % 3, kind = '';
+      if (i === count - 1) kind = 'bonus';
+      else if (i === count - 2 || (count > 12 && i === count - 5)) kind = 'bomb';
+      let s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
+      let dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
       b.dataset.pts = [1, 3, 8][tier];
       b.classList.add(['b-slow', 'b-mid', 'b-fast'][tier]);
+      if (kind) {
+        b.dataset.kind = kind;
+        b.classList.add('b-' + kind);
+        s = kind === 'bonus' ? 22 : 30;
+        dur = kind === 'bonus' ? 4 + Math.random() * 2 : 7 + Math.random() * 3;
+      }
+      b.style.setProperty('--x', (Math.random() * 100).toFixed(1) + '%');
+      b.style.setProperty('--s', s.toFixed(0) + 'px');
       b.style.setProperty('--d', (dur * slowK).toFixed(1) + 's');
       b.style.setProperty('--delay', (-Math.random() * dur * slowK).toFixed(1) + 's');
       b.style.setProperty('--sway', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
       wrap.appendChild(b);
     }
     hero.insertBefore(wrap, hero.firstChild);
-    let streak = 0, score = 0, hideT = 0;
+    let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0;
+    let best = 0;
+    try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     const hud = document.createElement('div');
     hud.className = 'pop-hud';
     hud.setAttribute('aria-hidden', 'true');
     hero.appendChild(hud);
+    const toast = document.createElement('div');
+    toast.className = 'pop-toast';
+    toast.setAttribute('aria-hidden', 'true');
+    hero.appendChild(toast);
+    const say = (text) => {
+      clearTimeout(toastT);
+      toast.textContent = text;
+      toast.className = 'pop-toast';
+      void toast.offsetWidth;
+      toast.className = 'pop-toast show';
+      toastT = setTimeout(() => { toast.className = 'pop-toast'; }, 1300);
+    };
+    const speed = () => wrap.style.setProperty('--spd', ((1 + (level - 1) * 0.15) * (score > 100 ? 2 : 1)).toFixed(2));
     const showHud = (mult) => {
       clearTimeout(hideT);
       hud.className = 'pop-hud live';
-      hud.textContent = 'Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (score > 100 ? '  ⚡' : '');
-      wrap.classList.toggle('turbo', score > 100);
+      hud.textContent = 'Poziom ' + level + ' · Punkty: ' + score + (mult > 1 ? '  ×' + mult : '') + (score > 100 ? '  ⚡' : '');
+      speed();
       void hud.offsetWidth;
       hud.classList.add('bump');
+    };
+    const endGame = () => {
+      if (!streak) return;
+      const record = score > best;
+      if (record) {
+        best = score;
+        try { localStorage.setItem('bpsBest', String(best)); } catch (err) { /* brak dostępu do pamięci */ }
+      }
+      hud.className = 'pop-hud result';
+      hud.textContent = 'Wynik: ' + score + ' pkt' + (record ? ' · Nowy rekord!' : ' · Rekord: ' + best);
+      streak = 0;
+      score = 0;
+      level = 1;
+      clearTimeout(freezeT);
+      wrap.classList.remove('freeze');
+      speed();
+      hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 3000);
     };
     hero.addEventListener('pointerdown', (e) => {
       if (e.target.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status')) return;
@@ -154,13 +194,7 @@
       hero.appendChild(miss);
       setTimeout(() => miss.remove(), 800);
       if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
-      if (!streak) return;
-      hud.className = 'pop-hud result';
-      hud.textContent = 'Wynik: ' + score + ' pkt';
-      streak = 0;
-      score = 0;
-      wrap.classList.remove('turbo');
-      hideT = setTimeout(() => { hud.className = 'pop-hud'; }, 2600);
+      endGame();
     });
     wrap.addEventListener('animationiteration', (e) => {
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
@@ -194,12 +228,31 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
+      const kind = b.dataset.kind;
+      if (kind === 'bomb') {
+        plus.textContent = '💣 Bomba!';
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+        setTimeout(() => pop.remove(), 950);
+        endGame();
+        return;
+      }
       const mult = 1 + Math.floor(streak / 5);
-      const gain = (parseInt(b.dataset.pts, 10) || 1) * mult;
+      let gain = (parseInt(b.dataset.pts, 10) || 1) * mult;
+      if (kind === 'bonus') {
+        gain = 50;
+        wrap.classList.add('freeze');
+        clearTimeout(freezeT);
+        freezeT = setTimeout(() => wrap.classList.remove('freeze'), 3000);
+        say('❄ Zamrożenie!');
+      }
+      const prevLevel = level;
       streak++;
       score += gain;
+      level = 1 + Math.floor(score / 50);
       plus.textContent = '+' + gain;
       showHud(mult);
+      if (level > prevLevel) say('Poziom ' + level + '!');
+      else if (streak % 5 === 0) say(streak + ' z rzędu! ×' + (1 + Math.floor(streak / 5)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
     });
