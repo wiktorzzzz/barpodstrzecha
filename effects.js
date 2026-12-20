@@ -191,6 +191,14 @@
     fire.style.setProperty('--gs', '16px');
     fire.style.setProperty('--gd', (3.2 * slowK).toFixed(1) + 's');
     wrap.appendChild(fire);
+    // Niebieski bąbelek: mały i bardzo szybki, usuwa wszystkie widoczne bomby i atrapy
+    const ice = document.createElement('span');
+    ice.className = 'bubble b-ice';
+    ice.dataset.kind = 'ice';
+    ice.dataset.pts = '50';
+    ice.style.setProperty('--gs', '14px');
+    ice.style.setProperty('--gd', (2.4 * slowK).toFixed(1) + 's');
+    wrap.appendChild(ice);
     hero.insertBefore(wrap, hero.firstChild);
     let nextFire = 150;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
@@ -231,6 +239,14 @@
       fire.style.setProperty('--ang', Math.atan2(wrap.offsetHeight, wrap.offsetWidth) * 180 / Math.PI + 'deg');
       fire.classList.remove('popped');
       fire.classList.add('on');
+    };
+    const hideIce = () => { ice.classList.remove('on', 'popped'); };
+    const spawnIce = () => {
+      if (ice.classList.contains('on')) return;
+      ice.style.setProperty('--run', (wrap.offsetWidth + 80) + 'px');
+      ice.style.setProperty('--rise', wrap.offsetHeight + 'px');
+      ice.classList.remove('popped');
+      ice.classList.add('on');
     };
     let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1;
@@ -339,6 +355,7 @@
       playing = false;
       nextFire = 150;
       hideFire();
+      hideIce();
       clearExtras();
       bombs.forEach((bm) => bm.classList.remove('b-off'));
       shuffleGold();
@@ -383,6 +400,7 @@
     }
     wrap.addEventListener('animationiteration', (e) => {
       if (e.target.dataset && e.target.dataset.extra) { e.target.remove(); return; }
+      if (e.target === ice) { if (e.animationName === 'iceAcross') hideIce(); return; }
       if (e.target === fire) { if (e.animationName === 'fireAcross') hideFire(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
@@ -476,7 +494,7 @@
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
-          if (o === b || o === fire || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy') return;
+          if (o === b || o === fire || o === ice || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy') return;
           const r = o.getBoundingClientRect();
           if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
           if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
@@ -487,6 +505,21 @@
           setTimeout(() => s.pop.remove(), 950);
         });
         say('🔥 Wybuch! +' + gain);
+      } else if (kind === 'ice') {
+        gain = award(50);
+        hideIce();
+        const wr = wrap.getBoundingClientRect();
+        let cleared = 0;
+        wrap.querySelectorAll('[data-kind=bomb]:not(.popped), [data-kind=decoy]:not(.popped)').forEach((o) => {
+          const r = o.getBoundingClientRect();
+          if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
+          if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
+          const s = burst(o);
+          s.plus.textContent = '';
+          setTimeout(() => s.pop.remove(), 950);
+          cleared++;
+        });
+        say('❄ Bomby usunięte: ' + cleared);
       } else if (kind === 'bonus') {
         gain = award(50);
         wrap.classList.add('freeze');
@@ -502,7 +535,7 @@
       maxLevel = Math.max(maxLevel, level);
       plus.textContent = '+' + gain;
       unlockBombs();
-      if (kind !== 'fire' && kind !== 'bonus') spawnExtras();
+      if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras();
       if (score >= nextFire) {
         nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
         spawnFire();
@@ -517,6 +550,12 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) endGame(); });
     window.addEventListener('orientationchange', endGame);
     // Bomba przeskakuje do losowego sąsiada w nieregularnych odstępach (0,8–2,2 s)
+    // Niebieski bąbelek pojawia się co 12–22 s, gdy gracz ma już kilka punktów
+    const iceLoop = () => {
+      if (playing && score >= 20 && !document.hidden && !wrap.classList.contains('freeze')) spawnIce();
+      setTimeout(iceLoop, 12000 + Math.random() * 10000);
+    };
+    setTimeout(iceLoop, 12000);
     const bounceBombs = () => {
       if (playing && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs();
       setTimeout(bounceBombs, 800 + Math.random() * 1400);
