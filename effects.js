@@ -292,6 +292,7 @@
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     // Wspólny rekord wszystkich graczy (tylko wynik, bez danych osób) z /api/record
     let globalOk = false;
+    let pendingSave = false;
     const normTop = (a) => a.map((e) => (typeof e === 'number' ? { s: e, n: '' } : e)).filter((e) => e && typeof e.s === 'number');
     const getName = () => { try { return (localStorage.getItem('bpsName') || '').trim(); } catch (err) { return ''; } };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -444,6 +445,8 @@
             if (!d) { form.querySelector('button').disabled = false; err.textContent = 'Nie udało się zapisać, spróbuj ponownie'; return; }
             try { localStorage.setItem('bpsName', nick); } catch (e2) { /* brak dostępu do pamięci */ }
             form.innerHTML = '<div class="res-saved">✔ Zapisano jako <b>' + esc(nick) + '</b></div>';
+            pendingSave = false;
+            document.documentElement.classList.remove('game-lock');
             again.hidden = false;
             clearTimeout(hideT);
             hideT = setTimeout(() => { result.className = 'pop-result'; document.documentElement.classList.remove('game-show'); }, 15000);
@@ -472,7 +475,8 @@
       clearExtras();
       bombs.forEach((bm) => bm.classList.remove('b-off'));
       shuffleGold();
-      document.documentElement.classList.remove('game-lock');
+      pendingSave = needName;
+      if (!needName) document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
       wrap.classList.remove('freeze');
@@ -495,6 +499,7 @@
       if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
       endGame();
     };
+    window.addEventListener('beforeunload', (e) => { if (pendingSave) { e.preventDefault(); e.returnValue = ''; } });
     const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status');
     hero.addEventListener('pointerdown', (e) => {
       if (!playing || !isFree(e.target)) return;
@@ -549,7 +554,7 @@
     };
     wrap.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('.bubble');
-      if (!b || b.classList.contains('popped') || e.isPrimary === false) return;
+      if (pendingSave || !b || b.classList.contains('popped') || e.isPrimary === false) return;
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
       if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
       const { pop, plus } = burst(b);

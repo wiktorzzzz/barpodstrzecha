@@ -1,4 +1,8 @@
 (() => {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+
   const buttons = document.querySelectorAll('[data-install]');
   const hint = document.getElementById('installHint');
   if (!buttons.length) return;
@@ -7,10 +11,6 @@
   const mobile = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (standalone || !mobile) return;
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-  }
 
   const setVisible = (on) => buttons.forEach((b) => { b.hidden = !on; });
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
