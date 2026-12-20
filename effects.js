@@ -296,6 +296,12 @@
     try { mine = parseInt(localStorage.getItem('bpsMine'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     try { best = parseInt(localStorage.getItem('bpsBest'), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
     // Wspólny rekord wszystkich graczy (tylko wynik, bez danych osób) z /api/record
+    // Punkty nie mają limitu gry, ale liczby całkowite w JS są dokładne do 2^53-1, więc na tej granicy wynik się zatrzymuje (bez utraty precyzji)
+    const MAX_PTS = Number.MAX_SAFE_INTEGER;
+    const nf = new Intl.NumberFormat('pl-PL');
+    const cf = new Intl.NumberFormat('pl-PL', { notation: 'compact', maximumFractionDigits: 2 });
+    const fmt = (n) => nf.format(n);
+    const fmtHud = (n) => (n >= 1e6 ? cf.format(n) : nf.format(n));
     let globalOk = false;
     let pendingSave = false;
     const normTop = (a) => a.map((e) => (typeof e === 'number' ? { s: e, n: '' } : e)).filter((e) => e && typeof e.s === 'number');
@@ -320,7 +326,7 @@
           }
           if (nick) sendRecord(own, nick);
         }
-        if (!playing) hudEl('best').textContent = best;
+        if (!playing) hudEl('best').textContent = fmtHud(best);
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
     const sendRecord = (value, name) => fetch('/api/record', {
@@ -332,7 +338,7 @@
       .catch(() => { /* ignoruj */ });
     const renderTop = () => {
       const el = result.querySelector('.res-top');
-      if (el && top.length) el.innerHTML = '<b>TOP 3</b>' + top.slice(0, 3).map((v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + v.s + '</em></span>').join('');
+      if (el && top.length) el.innerHTML = '<b>TOP 3</b>' + top.slice(0, 3).map((v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + fmt(v.s) + '</em></span>').join('');
     };
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
@@ -392,11 +398,11 @@
       clearTimeout(hideT);
       result.className = 'pop-result';
       const mult = multOf(streak);
-      hudEl('score').textContent = score;
+      hudEl('score').textContent = fmtHud(score);
       hudEl('streak').textContent = streak;
       hudEl('mult').textContent = '×' + mult + ' · ' + (mult >= 10 ? 'MAX' : (streak % 4) + '/4');
       hudEl('level').textContent = level >= MAX_LVL ? 'MAX' : level;
-      hudEl('best').textContent = Math.max(best, score);
+      hudEl('best').textContent = fmtHud(Math.max(best, score));
       hudBar.style.setProperty('width', (level >= MAX_LVL ? 100 : score % 100) + '%');
       hudCombo.classList.toggle('hot', streak >= 4);
       hudShield.hidden = !shield;
@@ -424,17 +430,17 @@
       const finalScore = score;
       const gap = prevBest - score;
       const bestLine = record
-        ? 'Nowy REKORD: ' + best
-        : 'Brakło ' + gap + ' pkt do rekordu (' + prevBest + ')';
+        ? 'Nowy REKORD: ' + fmt(best)
+        : 'Brakło ' + fmt(gap) + ' pkt do rekordu (' + fmt(prevBest) + ')';
       result.innerHTML =
         '<div class="res-title">Koniec gry</div>' +
-        '<div class="res-score">' + ICON.star + '<span>' + score + '</span><small>pkt</small></div>' +
+        '<div class="res-score' + (score >= 1e9 ? ' long' : '') + '">' + ICON.star + '<span>' + fmt(score) + '</span><small>pkt</small></div>' +
         '<div class="res-stats">' +
         '<span>' + ICON.flame + 'Seria <b>' + maxStreak + '</b></span>' +
         '<span>' + ICON.zap + 'Poziom <b>' + maxLevel + '</b></span>' +
         '<span>' + ICON.target + 'Trafienia <b>' + hits + '</b></span></div>' +
         '<div class="res-best' + (record ? ' new' : '') + '">' + ICON.trophy + bestLine + '</div>' +
-        '<div class="res-mine">Twój najlepszy: <b>' + mine + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
+        '<div class="res-mine">Twój najlepszy: <b>' + fmt(mine) + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
         (newAch.length ? '<div class="res-ach">🏆 Nowe: ' + newAch.join(', ') + '</div>' : '') +
         '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
         (needName ? '<form class="res-name" autocomplete="off"><label>' + (record ? 'Nowy rekord!' : 'TOP 3!') + ' Podaj ksywę, aby zapisać wynik</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz wynik</button><small class="res-err"></small></form>' : '') +
@@ -630,14 +636,14 @@
         const g = base * (multOf(streak));
         streak++;
         hits++;
-        score += g;
+        score = Math.min(MAX_PTS, score + g);
         return g;
       };
       let gain = 0;
       if (kind === 'fire') {
         unlock('fire');
         gain = award(fireBase);
-        fireBase *= 2;
+        fireBase = Math.min(MAX_PTS / 16, fireBase * 2);
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
@@ -686,7 +692,7 @@
       level = Math.min(MAX_LVL, 1 + Math.floor(score / 100));
       maxLevel = Math.max(maxLevel, level);
       setLvlFx();
-      plus.textContent = '+' + gain + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
+      plus.textContent = '+' + fmtHud(gain) + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
       unlockBombs();
       checkAch();
       if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras(1 + Math.floor((level - 1) / 25));
