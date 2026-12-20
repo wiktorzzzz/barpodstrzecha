@@ -29,7 +29,10 @@
     if (hint) hint.hidden = true;
   });
 
-  if (isIOS) setVisible(true);
+  const steps = isIOS
+    ? 'iPhone: stuknij przycisk Udostępnij (kwadrat ze strzałką) w Safari, wybierz „Dodaj do ekranu początkowego”, a potem „Dodaj”.'
+    : 'Android: otwórz stronę w Chrome, stuknij menu (trzy kropki) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.';
+  setVisible(true);
 
   buttons.forEach((b) => b.addEventListener('click', async () => {
     if (deferred) {
@@ -38,7 +41,11 @@
       deferred = null;
       setVisible(false);
     } else if (hint) {
-      hint.hidden = !hint.hidden;
+      hint.textContent = steps;
+      hint.hidden = false;
+      const toggle = document.getElementById('menuToggle');
+      if (toggle && toggle.getAttribute('aria-expanded') === 'true') toggle.click();
+      hint.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }));
 })();
