@@ -1,4 +1,4 @@
-const MAX_SCORE = 100000;
+const MAX_SCORE = Number.MAX_SAFE_INTEGER;
 const TOP_N = 5;
 
 const json = (data, status = 200) =>
