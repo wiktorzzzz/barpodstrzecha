@@ -533,7 +533,7 @@ section { padding-block: var(--space-section); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  *:not(.bubbles):not(.bubbles *), *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 /* ===== EFEKTY WIZUALNE ===== */
@@ -619,7 +619,7 @@ section { padding-block: var(--space-section); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubbles, .scroll-progress { display: none; }
+  .scroll-progress { display: none; }
   .reveal { opacity: 1; transform: none; }
   .plank, .hero-badge, .btn-primary, .btn-call { animation: none; }
 }
@@ -1022,7 +1022,7 @@ html.game-lock .hero { touch-action: none; }
 .res-top .rk2 { color: #d5dbe3; }
 .res-top .rk3 { color: #d9935a; }
 
-/* Im wy¿szy poziom, tym ciemniejszy i bardziej gamingowy baner */
+/* Im wyï¿½szy poziom, tym ciemniejszy i bardziej gamingowy baner */
 .lvl-fx { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--gl, 0); transition: opacity 1.2s ease;
   background: radial-gradient(ellipse at 50% 55%, rgba(8, 4, 20, 0.35) 0%, rgba(8, 4, 20, 0.78) 100%),
     linear-gradient(180deg, rgba(40, 10, 90, 0.45), rgba(0, 40, 70, 0.35));
@@ -1031,18 +1031,18 @@ html.game-lock .hero { touch-action: none; }
 .lvl-fx::after { content: ''; position: absolute; inset: 0; opacity: 0.35;
   background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 4px); }
 
-/* Bardzo du¿e wyniki: czytelny zapis bez wychodzenia poza kartê */
+/* Bardzo duï¿½e wyniki: czytelny zapis bez wychodzenia poza kartï¿½ */
 .res-score span, .hud-score b, .hud-best b, .res-top em { font-variant-numeric: tabular-nums; }
 .res-score.long span { font-size: clamp(1.3rem, 6.5vw, 2.2rem); overflow-wrap: anywhere; text-align: center; }
 .res-top, .res-best, .res-mine { overflow-wrap: anywhere; }
-/* Przycisk dŸwiêku gry */
+/* Przycisk dï¿½wiï¿½ku gry */
 .snd-btn { position: absolute; right: 0.75rem; bottom: 0.75rem; z-index: 6; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   color: #f6e7c8; background: rgba(20, 12, 8, 0.55); border: 1px solid rgba(246, 196, 83, 0.4); backdrop-filter: blur(6px); transition: background 0.2s, transform 0.2s; }
 .snd-btn svg { width: 22px; height: 22px; }
 .snd-btn:hover { background: rgba(20, 12, 8, 0.8); }
 .snd-btn:active { transform: scale(0.94); }
 .snd-btn:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; }
-/* Poziomy trudnoœci i bonusy czasowe */
+/* Poziomy trudnoï¿½ci i bonusy czasowe */
 .diff-sel { position: absolute; left: 0.75rem; bottom: 0.75rem; z-index: 6; display: flex; gap: 2px; padding: 3px; border-radius: 999px;
   background: rgba(20, 12, 8, 0.55); border: 1px solid rgba(246, 196, 83, 0.4); backdrop-filter: blur(6px); }
 .diff-sel button { min-height: 38px; padding: 0 0.8rem; border: 0; border-radius: 999px; background: transparent; color: #e8d8bd; font: 600 0.78rem/1 inherit; font-family: inherit; cursor: pointer; transition: background 0.2s, color 0.2s; }

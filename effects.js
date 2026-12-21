@@ -125,7 +125,7 @@
     }
   }
 
-  if (hero && !reduce) {
+  if (hero) {
     const wrap = document.createElement('div');
     wrap.className = 'bubbles';
     wrap.setAttribute('aria-hidden', 'true');
