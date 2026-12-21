@@ -568,6 +568,9 @@
       const again = result.querySelector('.res-again');
       const closeBtn = result.querySelector('.res-close');
       closeBtn.addEventListener('click', () => {
+        sfx('bomb');
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+        blastAll();
         clearTimeout(hideT);
         result.className = 'pop-result';
         document.documentElement.classList.remove('game-show');
@@ -737,6 +740,23 @@
       if (b.dataset.extra) b.remove();
       return { pop, plus };
     };
+    const blastAll = () => {
+      const wr = wrap.getBoundingClientRect();
+      wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
+        const r = o.getBoundingClientRect();
+        if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
+        if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
+        const s = burst(o);
+        s.plus.textContent = '';
+        setTimeout(() => s.pop.remove(), 950);
+      });
+      const flash = document.createElement('span');
+      flash.className = 'pop-flash';
+      hero.appendChild(flash);
+      hero.classList.add('boom');
+      setTimeout(() => { flash.remove(); hero.classList.remove('boom'); }, 700);
+    };
+
     wrap.addEventListener('pointerdown', (e) => {
       initAudio();
       const b = e.target.closest('.bubble');
@@ -769,20 +789,7 @@
         if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
         setTimeout(() => pop.remove(), 950);
         hideFire();
-        const wr = wrap.getBoundingClientRect();
-        wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
-          const r = o.getBoundingClientRect();
-          if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
-          if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
-          const s = burst(o);
-          s.plus.textContent = '';
-          setTimeout(() => s.pop.remove(), 950);
-        });
-        const flash = document.createElement('span');
-        flash.className = 'pop-flash';
-        hero.appendChild(flash);
-        hero.classList.add('boom');
-        setTimeout(() => { flash.remove(); hero.classList.remove('boom'); }, 700);
+        blastAll();
         endGame();
         return;
       }
