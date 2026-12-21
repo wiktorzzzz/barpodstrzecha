@@ -449,7 +449,7 @@
     lvlFx.setAttribute('aria-hidden', 'true');
     hero.insertBefore(lvlFx, hero.firstChild);
     const setLvlFx = () => hero.style.setProperty('--gl', Math.min(1, (level - 1) / 99).toFixed(2));
-    let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false;
+    let streak = 0, score = 0, level = 1, hideT = 0, freezeT = 0, toastT = 0, playing = false, paused = false, pausedAt = 0, freezeEnd = 0;
     let best = 0, hits = 0, maxStreak = 0, maxLevel = 1, mine = 0, top = [], nextWave = 500, waveT = 0;
     // Numer resetu rekordów: po zmianie lokalne rekordy z poprzedniej tablicy są kasowane i nie wracają do nowej
     try {
@@ -470,6 +470,9 @@
     // Dźwięki syntezowane w przeglądarce (bez plików); włączane dopiero po pierwszym dotknięciu, z przyciskiem wyciszenia
     let muted = false;
     try { muted = localStorage.getItem('bpsMute') === '1'; } catch (err) { /* brak dostępu do pamięci */ }
+    let vibOn = true;
+    try { vibOn = localStorage.getItem('bpsVib') !== '0'; } catch (err) { /* brak dostępu do pamięci */ }
+    const vib = (p) => { if (vibOn && navigator.vibrate) navigator.vibrate(p); };
     let actx = null;
     const tone = (freq, dur, type, vol, delay, slide) => {
       if (muted || !actx) return;
@@ -645,6 +648,7 @@
     };
     const hudPu = hud.querySelector('.hud-pu');
     const puPaint = () => {
+      if (paused) return;
       const act = Object.keys(PU).filter(puOn);
       hudPu.hidden = !act.length;
       hudEl('pu').textContent = act.map((k) => PU[k].n + ' ' + Math.ceil((puEnd[k] - Date.now()) / 1000) + 's').join(' · ');
@@ -664,6 +668,7 @@
     };
     const endGame = () => {
       if (!playing) return;
+      setPaused(false);
       const record = score > best;
       const prevBest = best;
       if (record) {
@@ -679,7 +684,7 @@
       const needName = inTop && globalOk;
       if (score > 0 && !needName && inTop) sendRecord(score, getName());
       const finalScore = score;
-      if (record) setTimeout(() => sfx('record'), 500);
+      if (record) { setTimeout(() => sfx('record'), 500); vib([60, 40, 60, 40, 140]); }
       const gap = prevBest - score;
       const bestLine = record
         ? 'Nowy REKORD: ' + fmt(best)
@@ -704,7 +709,7 @@
       const closeBtn = result.querySelector('.res-close');
       closeBtn.addEventListener('click', () => {
         sfx('bomb');
-        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+        vib([40, 30, 40]);
         blastAll();
         clearTimeout(hideT);
         result.className = 'pop-result';
@@ -793,11 +798,11 @@
       miss.style.setProperty('top', (y - hr.top).toFixed(0) + 'px');
       hero.appendChild(miss);
       setTimeout(() => miss.remove(), 800);
-      if (navigator.vibrate) navigator.vibrate([25, 30, 25]);
+      vib([25, 30, 25]);
       endGame();
     };
     window.addEventListener('beforeunload', (e) => { if (pendingSave) { e.preventDefault(); e.returnValue = ''; } });
-    const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status');
+    const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status, .pop-pause');
     // Pomoc przy celowaniu: dotyk tuż obok najbliższego bąbelka (zasięg zależy od poziomu trudności i magnesu) liczy się jako trafienie.
     // Gdy najbliższy jest bomba lub atrapa, pomocy nie ma, więc nie da się trafić jej przypadkiem.
     const assistR = () => (puOn('magnet') ? 80 : DIFFS[diff].assist);
@@ -822,7 +827,7 @@
         near.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY }));
         return;
       }
-      if (!playing) return;
+      if (!playing || paused) return;
       registerMiss(e.clientX, e.clientY);
     });
     // W trakcie gry ekran jest zablokowany: brak przewijania, więc dotyk w puste miejsce to zawsze pudło
@@ -836,7 +841,64 @@
     exitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Zakończ</span>';
     exitBtn.addEventListener('click', () => { if (playing) endGame(); });
     hero.appendChild(exitBtn);
+    // Pauza i ustawienia: zatrzymuje animacje i czas bonusów, pozwala przełączyć dźwięk i wibracje
+    const pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button';
+    pauseBtn.className = 'pause-btn';
+    pauseBtn.setAttribute('aria-label', 'Pauza i ustawienia (P)');
+    pauseBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+    hero.appendChild(pauseBtn);
+    const pauseEl = document.createElement('div');
+    pauseEl.className = 'pop-pause';
+    pauseEl.hidden = true;
+    pauseEl.setAttribute('role', 'dialog');
+    pauseEl.setAttribute('aria-label', 'Pauza');
+    pauseEl.innerHTML = '<div class="pp-box"><div class="pp-title">Pauza</div>' +
+      '<button type="button" class="pp-go">Wznów</button>' +
+      '<button type="button" class="pp-snd"></button>' +
+      '<button type="button" class="pp-vib"></button>' +
+      '<button type="button" class="pp-end">Zakończ grę</button></div>';
+    hero.appendChild(pauseEl);
+    const ppSnd = pauseEl.querySelector('.pp-snd');
+    const ppVib = pauseEl.querySelector('.pp-vib');
+    const paintPause = () => {
+      ppSnd.textContent = 'Dźwięk: ' + (muted ? 'wyłączony' : 'włączony');
+      ppVib.textContent = 'Wibracje: ' + (vibOn ? 'włączone' : 'wyłączone');
+      ppVib.hidden = !navigator.vibrate;
+    };
+    function setPaused(on) {
+      if (on === paused || (on && !playing)) return;
+      paused = on;
+      pauseEl.hidden = !on;
+      wrap.classList.toggle('paused', on);
+      if (on) {
+        pausedAt = Date.now();
+        clearTimeout(freezeT);
+        paintPause();
+        ppSnd.focus();
+      } else {
+        const d = Date.now() - pausedAt;
+        Object.keys(puEnd).forEach((k) => { if (puEnd[k]) puEnd[k] += d; });
+        if (wrap.classList.contains('freeze')) {
+          freezeEnd += d;
+          freezeT = setTimeout(() => wrap.classList.remove('freeze'), Math.max(0, freezeEnd - Date.now()));
+        }
+        puPaint();
+      }
+    }
+    pauseBtn.addEventListener('click', () => setPaused(true));
+    pauseEl.querySelector('.pp-go').addEventListener('click', () => setPaused(false));
+    pauseEl.querySelector('.pp-end').addEventListener('click', () => endGame());
+    ppSnd.addEventListener('click', () => { sndBtn.click(); paintPause(); });
+    ppVib.addEventListener('click', () => {
+      vibOn = !vibOn;
+      try { localStorage.setItem('bpsVib', vibOn ? '1' : '0'); } catch (err) { /* brak dostępu do pamięci */ }
+      paintPause();
+      vib(30);
+    });
     window.addEventListener('keydown', (e) => {
+      if (playing && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); setPaused(!paused); return; }
+      if (playing && paused && e.key === 'Escape') { e.preventDefault(); setPaused(false); return; }
       if (playing && e.key === 'Escape') { e.preventDefault(); endGame(); return; }
       if (playing && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(e.key)) e.preventDefault();
     });
@@ -931,7 +993,7 @@
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       initAudio();
       const b = e.target.closest('.bubble');
-      if (pendingSave || !b || b.classList.contains('popped')) return;
+      if (paused || pendingSave || !b || b.classList.contains('popped')) return;
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
       if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
       // Dotyk w marginesie bomby lub atrapy (poza jej kołem) trafia w najbliższy zwykły bąbelek, jeśli taki jest obok
@@ -961,7 +1023,7 @@
         sfx('shield');
         plus.textContent = '🛡 Uratowany!';
         say('🛡 Tarcza zablokowała bombę');
-        if (navigator.vibrate) navigator.vibrate([20, 30, 60]);
+        vib([20, 30, 60]);
         showHud();
         setTimeout(() => pop.remove(), 950);
         return;
@@ -969,7 +1031,7 @@
       if (kind === 'bomb') {
         sfx('bomb');
         plus.textContent = '💣 Bomba!';
-        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+        vib([40, 30, 40]);
         setTimeout(() => pop.remove(), 950);
         hideFire();
         blastAll();
@@ -982,7 +1044,7 @@
         streak = Math.floor(streak / 2);
         say('Atrapa! Seria o połowę mniej');
         showHud();
-        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+        vib([30, 40, 30]);
         setTimeout(() => pop.remove(), 950);
         return;
       }
@@ -1052,6 +1114,7 @@
         wrap.classList.add('freeze');
         startTrail();
         clearTimeout(freezeT);
+        freezeEnd = Date.now() + 3000;
         freezeT = setTimeout(() => wrap.classList.remove('freeze'), 3000);
         say('❄ Zamrożenie!');
       } else {
@@ -1087,7 +1150,8 @@
       else if (kind !== 'fire' && kind !== 'ice') sfx('pop', streak);
       if (level > prevLevel) say(level >= LVL_CAP ? 'MAX poziom 500! 🔥' : level === MAX_LVL ? 'Poziom 100! Dalej co 100 000 pkt 🔥' : 'Poziom ' + level + (stageOf(level) > stageOf(prevLevel) ? '! Szybciej ⚡' : '!'));
       else if (multOf(streak) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (multOf(streak)));
-      if (navigator.vibrate) navigator.vibrate(12);
+      if (multOf(streak) > prevMult) { hudCombo.classList.remove('up'); void hudCombo.offsetWidth; hudCombo.classList.add('up'); }
+      vib(level > prevLevel ? [30, 40, 30, 40, 90] : multOf(streak) > prevMult ? [15, 25, 25] : kind ? 25 : 12);
       setTimeout(() => pop.remove(), 950);
     });
     // Gra kończy się, gdy użytkownik wychodzi z karty lub obraca telefon
@@ -1096,12 +1160,12 @@
     // Bomba przeskakuje do losowego sąsiada w nieregularnych odstępach (0,8–2,2 s)
     // Niebieski bąbelek pojawia się co 40–70 s, gdy gracz ma już kilka punktów
     const iceLoop = () => {
-      if (playing && score >= 20 && !document.hidden && !wrap.classList.contains('freeze')) spawnIce();
+      if (playing && !paused && score >= 20 && !document.hidden && !wrap.classList.contains('freeze')) spawnIce();
       setTimeout(iceLoop, 40000 + Math.random() * 30000);
     };
     setTimeout(iceLoop, 30000);
     const bounceBombs = () => {
-      if (playing && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs();
+      if (playing && !paused && !document.hidden && !wrap.classList.contains('freeze')) regroupBombs();
       setTimeout(bounceBombs, 800 + Math.random() * 1400);
     };
     setTimeout(bounceBombs, 1500);
