@@ -1202,3 +1202,20 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 }
 .bubble.b-sfly::after { inset: -14px; }
 .bubbles.freeze .bubble.b-sfly.on { animation-play-state: running; }
+
+/* Pauza, ustawienia i impuls serii */
+.pause-btn { display: none; position: absolute; left: 0.75rem; bottom: 0.75rem; z-index: 6; width: 44px; height: 44px; place-items: center; padding: 0; border-radius: 50%; cursor: pointer; color: #f6e7c8; background: rgba(20, 12, 8, 0.55); border: 1px solid rgba(246, 196, 83, 0.4); }
+.pause-btn svg { width: 22px; height: 22px; }
+html.game-lock .pause-btn { display: grid; }
+.pause-btn:focus-visible, .pp-box button:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; }
+.pop-pause { position: absolute; inset: 0; z-index: 12; display: grid; place-items: center; padding: 1rem; background: rgba(20, 12, 8, 0.72); }
+.pop-pause[hidden] { display: none; }
+.pp-box { width: min(320px, 100%); display: grid; gap: 0.6rem; padding: 1.2rem; border-radius: 1rem; background: rgba(34, 20, 12, 0.96); border: 1px solid rgba(246, 196, 83, 0.5); text-align: center; }
+.pp-title { font: 700 1.3rem/1.2 inherit; font-family: inherit; color: #f6c453; }
+.pp-box button { min-height: 46px; border-radius: 999px; border: 1px solid rgba(246, 196, 83, 0.5); background: transparent; color: #f6e7c8; font: 600 0.95rem/1 inherit; font-family: inherit; cursor: pointer; }
+.pp-box .pp-go { background: #f6c453; color: #2a1810; border-color: #f6c453; }
+.pp-box button[hidden] { display: none; }
+.bubbles.paused, .bubbles.paused * { animation-play-state: paused !important; }
+.hud-combo.up { animation: comboUp 0.45s ease-out; }
+@keyframes comboUp { 0% { transform: scale(1); } 40% { transform: scale(1.35); filter: brightness(1.4); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .hud-combo.up { animation: none; } }
