@@ -280,6 +280,13 @@
       fire.style.setProperty('--ang', (180 - Math.atan2(H, -dx) * 180 / Math.PI).toFixed(1) + 'deg');
       fire.classList.remove('popped');
       fire.classList.add('on');
+      // Płomień topi lód: zamrożenie kończy się efektem rozpuszczania ekranu
+      if (wrap.classList.contains('freeze')) {
+        clearTimeout(freezeT);
+        wrap.classList.remove('freeze');
+        wrap.classList.add('melt');
+        setTimeout(() => wrap.classList.remove('melt'), 1500);
+      }
     };
     let iceT = 0;
     const hideIce = () => { clearTimeout(iceT); ice.classList.remove('on', 'popped'); };
@@ -637,7 +644,7 @@
       if (!needName) document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
-      wrap.classList.remove('freeze');
+      wrap.classList.remove('freeze', 'melt');
       speed();
       if (!needName) hideT = setTimeout(() => {
         result.className = 'pop-result';
