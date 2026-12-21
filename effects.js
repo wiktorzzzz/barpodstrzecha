@@ -206,8 +206,9 @@
       normal: { n: 'Normalny', k: 1, bomb: [10, 50, 100], assist: 24 },
       hard: { n: 'Hardcore', k: 1.3, bomb: [0, 10, 30], assist: 14 }
     };
-    let diff = 'normal';
-    try { const d = localStorage.getItem('bpsDiff'); if (DIFFS[d]) diff = d; } catch (err) { /* brak dostępu do pamięci */ }
+    // Tryb zmienia się sam wraz z poziomem: 1-4 Spokojny, 5-9 Normalny, od 10 Hardcore
+    const diffOf = (lv) => (lv >= 10 ? 'hard' : lv >= 5 ? 'normal' : 'easy');
+    let diff = 'easy';
     const rk = (name) => name; // jeden wspólny rekord dla wszystkich trybów
     // Bonusy czasowe: podwójne punkty, spowolnienie, magnes (większy zasięg trafień)
     const PU = { x2: { n: '×2', ms: 10000 }, slow: { n: 'Slow', ms: 8000 }, magnet: { n: 'Magnes', ms: 8000 } };
@@ -455,42 +456,6 @@
     const hudEl = (k) => hud.querySelector('[data-k="' + k + '"]');
     const hudBar = hud.querySelector('.hud-bar i');
     loadRecord();
-    // Wybór poziomu trudności (osobne rekordy); w trakcie gry i przy zapisie wyniku zablokowany
-    const diffSel = document.createElement('div');
-    diffSel.className = 'diff-sel';
-    diffSel.setAttribute('role', 'group');
-    diffSel.setAttribute('aria-label', 'Poziom trudności gry');
-    Object.keys(DIFFS).forEach((k) => {
-      const bt = document.createElement('button');
-      bt.type = 'button';
-      bt.dataset.diff = k;
-      bt.textContent = DIFFS[k].n;
-      diffSel.appendChild(bt);
-    });
-    hero.appendChild(diffSel);
-    const paintDiff = () => diffSel.querySelectorAll('button').forEach((bt) => {
-      const on = bt.dataset.diff === diff;
-      bt.classList.toggle('on', on);
-      bt.setAttribute('aria-pressed', String(on));
-    });
-    paintDiff();
-    diffSel.addEventListener('click', (e) => {
-      const bt = e.target.closest('button');
-      if (!bt || playing || pendingSave || bt.dataset.diff === diff) return;
-      diff = bt.dataset.diff;
-      try { localStorage.setItem('bpsDiff', diff); } catch (err) { /* brak dostępu do pamięci */ }
-      mine = 0;
-      best = 0;
-      top = [];
-      globalOk = false;
-      try { mine = parseInt(localStorage.getItem(rk('bpsMine')), 10) || 0; best = parseInt(localStorage.getItem(rk('bpsBest')), 10) || 0; } catch (err) { /* brak dostępu do pamięci */ }
-      hudEl('best').textContent = fmtHud(best);
-      paintDiff();
-      speed();
-      unlockBombs();
-      loadRecord();
-      say('Poziom: ' + DIFFS[diff].n);
-    });
     // Po powrocie sieci wynik zdobyty offline jest wysyłany i tablica odświeżana
     window.addEventListener('online', () => { setTimeout(loadRecord, 500); });
     const hudCombo = hud.querySelector('.hud-combo');
@@ -514,6 +479,12 @@
     // Co 100 pkt nowy poziom (do 100): tempo, szybkość płomienia, liczba bąbelków i ich rozmiar rosną z poziomem
     const MAX_LVL = 100;
     const speed = () => {
+      const nd = diffOf(level);
+      if (nd !== diff) {
+        diff = nd;
+        unlockBombs();
+        if (playing) say('Tryb: ' + DIFFS[diff].n);
+      }
       const f = (level <= 11 ? 1 + (level - 1) * 0.5 : Math.min(12, 6 + (level - 11) * 0.07)) * DIFFS[diff].k * (puOn('slow') ? 0.5 : 1);
       wrap.style.setProperty('--spd', f.toFixed(2));
       wrap.style.setProperty('--fspd', ((level <= 11 ? 1 + (level - 1) * 0.15 : Math.min(4, 2.5 + (level - 11) * 0.017)) * DIFFS[diff].k).toFixed(2));
