@@ -875,7 +875,7 @@ html.game-lock .hero { touch-action: none; }
   .hero h1, .hero p, .hero-meta { margin: 0; }
   .hero p { padding: 0; }
 }
-@media (max-width: 900px) {
+@media all {
   .hero-content { transition: opacity 0.4s ease; }
   html.game-lock .hero-content, html.game-show .hero-content { opacity: 0 !important; }
   html.game-lock .hero-content, html.game-lock .hero-content *,
