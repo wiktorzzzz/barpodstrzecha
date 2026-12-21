@@ -1083,3 +1083,11 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
   animation: freezeIn 0.3s ease-out;
 }
 @keyframes freezeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Wyjście z gry (komputery): widoczne tylko w trakcie gry */
+.exit-btn { display: none; position: absolute; left: 0.75rem; top: 0.75rem; z-index: 6; min-height: 44px; align-items: center; gap: 0.4rem; padding: 0 1rem 0 0.8rem; border-radius: 999px; cursor: pointer;
+  font: 700 0.85rem/1 inherit; font-family: inherit; color: #f6e7c8; background: rgba(20, 12, 8, 0.55); border: 1px solid rgba(246, 196, 83, 0.4); backdrop-filter: blur(6px); transition: background 0.2s, transform 0.2s; }
+.exit-btn svg { width: 18px; height: 18px; }
+.exit-btn:hover { background: rgba(120, 30, 20, 0.8); }
+.exit-btn:active { transform: scale(0.96); }
+.exit-btn:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { html.game-lock:not(.game-show) .exit-btn { display: inline-flex; } }

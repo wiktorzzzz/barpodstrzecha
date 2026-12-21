@@ -676,7 +676,16 @@
     // W trakcie gry ekran jest zablokowany: brak przewijania, więc dotyk w puste miejsce to zawsze pudło
     hero.addEventListener('touchmove', (e) => { if (playing) e.preventDefault(); }, { passive: false });
     window.addEventListener('wheel', (e) => { if (playing) e.preventDefault(); }, { passive: false });
+    // Wyjście z gry na komputerze: przycisk i klawisz Esc kończą grę i pokazują wynik
+    const exitBtn = document.createElement('button');
+    exitBtn.type = 'button';
+    exitBtn.className = 'exit-btn';
+    exitBtn.setAttribute('aria-label', 'Zakończ grę (Esc)');
+    exitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg><span>Zakończ</span>';
+    exitBtn.addEventListener('click', () => { if (playing) endGame(); });
+    hero.appendChild(exitBtn);
     window.addEventListener('keydown', (e) => {
+      if (playing && e.key === 'Escape') { e.preventDefault(); endGame(); return; }
       if (playing && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(e.key)) e.preventDefault();
     });
     if ('IntersectionObserver' in window) {
