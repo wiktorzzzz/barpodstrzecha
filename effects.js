@@ -280,14 +280,26 @@
       fire.style.setProperty('--ang', (180 - Math.atan2(H, -dx) * 180 / Math.PI).toFixed(1) + 'deg');
       fire.classList.remove('popped');
       fire.classList.add('on');
-      // Płomień topi lód: zamrożenie kończy się efektem rozpuszczania ekranu
-      if (wrap.classList.contains('freeze')) {
-        clearTimeout(freezeT);
-        wrap.classList.remove('freeze');
-        wrap.classList.add('melt');
-        setTimeout(() => wrap.classList.remove('melt'), 1500);
-      }
     };
+    // Płonący bąbelek topi lód na swoim torze lotu: w zamrożonym ekranie zostaje wytopiona ścieżka
+    let trail = [], trailRaf = 0;
+    const clearTrail = () => { trail = []; wrap.style.removeProperty('--melt'); };
+    const trailStep = () => {
+      trailRaf = 0;
+      if (!wrap.classList.contains('freeze')) { clearTrail(); return; }
+      if (fire.classList.contains('on') && !fire.classList.contains('popped')) {
+        const fr = fire.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+        const x = fr.left + fr.width / 2 - wr.left, y = fr.top + fr.height / 2 - wr.top;
+        const last = trail[trail.length - 1];
+        if (!last || Math.hypot(x - last[0], y - last[1]) > 14) {
+          trail.push([x, y]);
+          if (trail.length > 70) trail.shift();
+          wrap.style.setProperty('--melt', trail.map((p) => 'radial-gradient(circle 46px at ' + p[0].toFixed(0) + 'px ' + p[1].toFixed(0) + 'px, transparent 0 62%, #000 100%)').join(','));
+        }
+      }
+      trailRaf = requestAnimationFrame(trailStep);
+    };
+    const startTrail = () => { if (!trailRaf) { trail = []; trailRaf = requestAnimationFrame(trailStep); } };
     let iceT = 0;
     const hideIce = () => { clearTimeout(iceT); ice.classList.remove('on', 'popped'); };
     const spawnIce = () => {
@@ -644,7 +656,7 @@
       if (!needName) document.documentElement.classList.remove('game-lock');
       wrap.classList.remove('playing');
       clearTimeout(freezeT);
-      wrap.classList.remove('freeze', 'melt');
+      wrap.classList.remove('freeze');
       speed();
       if (!needName) hideT = setTimeout(() => {
         result.className = 'pop-result';
@@ -866,6 +878,7 @@
       } else if (kind === 'bonus') {
         gain = award(50);
         wrap.classList.add('freeze');
+        startTrail();
         clearTimeout(freezeT);
         freezeT = setTimeout(() => wrap.classList.remove('freeze'), 3000);
         say('❄ Zamrożenie!');
