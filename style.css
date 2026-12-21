@@ -1063,3 +1063,5 @@ html.game-lock .snd-btn { display: grid; }
 .diff-sel { display: none; pointer-events: none; }
 html.game-lock .diff-sel { display: flex; opacity: 1; }
 .diff-sel button:not(.on) { display: none; }
+
+.diff-sel, html.game-lock .diff-sel { display: none !important; }

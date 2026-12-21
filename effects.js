@@ -590,7 +590,13 @@
         clearTimeout(hideT);
         result.className = 'pop-result';
         document.documentElement.classList.remove('game-show');
-        say('Zbijaj bąbelki!');
+        playing = true;
+        document.documentElement.classList.add('game-lock');
+        wrap.classList.add('playing');
+        unlockBombs();
+        speed();
+        showHud();
+        say('Zbijaj bąbelki, omijaj bomby');
       });
       const form = result.querySelector('.res-name');
       if (form) {
