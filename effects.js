@@ -201,9 +201,20 @@
     wrap.appendChild(ice);
     hero.insertBefore(wrap, hero.firstChild);
     // Poziomy trudności: tempo, moment pojawienia się bomb i zasięg pomocy w celowaniu; każdy ma własną tablicę rekordów
-    const DIFFS = { normal: { n: 'Normalny', k: 1, bomb: [10, 50, 100], assist: 24 } };
-    const diff = 'normal';
+    const DIFFS = {
+      easy: { n: 'Spokojny', k: 0.75, bomb: [30, 120, 250], assist: 32 },
+      normal: { n: 'Normalny', k: 1, bomb: [10, 50, 100], assist: 24 },
+      hard: { n: 'Hardcore', k: 1.3, bomb: [0, 10, 30], assist: 14 }
+    };
+    // Tryb zmienia się sam wraz z poziomem: 1-4 Spokojny, 5-9 Normalny, od 10 Hardcore
+    const diffOf = (lv) => (lv >= 10 ? 'hard' : lv >= 5 ? 'normal' : 'easy');
+    let diff = 'easy';
     const rk = (name) => name; // jeden wspólny rekord dla wszystkich trybów
+    // Bonusy czasowe: podwójne punkty, spowolnienie, magnes (większy zasięg trafień)
+    const PU = { x2: { n: '×2', ms: 10000 }, slow: { n: 'Slow', ms: 8000 }, magnet: { n: 'Magnes', ms: 8000 } };
+    const puEnd = { x2: 0, slow: 0, magnet: 0 };
+    let puSeen = 0, puTimer = 0;
+    const puOn = (k) => puEnd[k] > Date.now();
     let nextFire = 150;
     let fireBase = 500;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
@@ -213,9 +224,16 @@
         const b = document.createElement('span');
         const isShield = playing && !shield && score >= 80 && Date.now() - shieldSeen > 45000 && Math.random() < 0.03;
         if (isShield) { shieldSeen = Date.now(); b.dataset.kind = 'shield'; }
-        b.className = 'bubble ' + (isShield ? 'b-shield b-mid' : ['b-slow', 'b-mid', 'b-fast'][tier]);
+        let pu = '';
+        if (!isShield && playing && score >= 60 && Date.now() - puSeen > 30000 && Math.random() < 0.04) {
+          puSeen = Date.now();
+          pu = ['x2', 'slow', 'magnet'][Math.floor(Math.random() * 3)];
+          b.dataset.kind = pu;
+          b.dataset.lbl = { x2: '×2', slow: '⏱', magnet: '⌖' }[pu];
+        }
+        b.className = 'bubble ' + (isShield ? 'b-shield b-mid' : pu ? 'b-pu b-p-' + pu + ' b-mid' : ['b-slow', 'b-mid', 'b-fast'][tier]);
         b.dataset.extra = '1';
-        b.dataset.pts = isShield ? 20 : [1, 3, 8][tier];
+        b.dataset.pts = isShield || pu ? 20 : [1, 3, 8][tier];
         const s = [34 + Math.random() * 8, 22 + Math.random() * 8, 10 + Math.random() * 7][tier];
         const dur = [11 + Math.random() * 8, 6 + Math.random() * 4, 2.5 + Math.random() * 2.5][tier];
         b.style.setProperty('--x', (3 + Math.random() * 94).toFixed(1) + '%');
@@ -430,6 +448,7 @@
       '<span class="hud-chip hud-score">' + ICON.star + '<b data-k="score">0</b></span>' +
       '<span class="hud-chip hud-combo">' + ICON.flame + '<b data-k="streak">0</b><em data-k="mult"></em></span>' +
       '<span class="hud-chip hud-shield" hidden>' + ICON.shield + '</span>' +
+      '<span class="hud-chip hud-pu" hidden><b data-k="pu"></b></span>' +
       '<span class="hud-chip hud-level">' + ICON.zap + '<b data-k="level">1</b></span>' +
       '<span class="hud-chip hud-best" title="REKORD">' + ICON.trophy + '<small class="hud-lbl">REKORD</small><b data-k="best">0</b></span>' +
       '</div><div class="hud-bar"><i></i></div>';
@@ -460,7 +479,13 @@
     // Co 100 pkt nowy poziom (do 100): tempo, szybkość płomienia, liczba bąbelków i ich rozmiar rosną z poziomem
     const MAX_LVL = 100;
     const speed = () => {
-      const f = (level <= 11 ? 1 + (level - 1) * 0.5 : Math.min(12, 6 + (level - 11) * 0.07)) * DIFFS[diff].k;
+      const nd = diffOf(level);
+      if (nd !== diff) {
+        diff = nd;
+        unlockBombs();
+        if (playing) say('Tryb: ' + DIFFS[diff].n);
+      }
+      const f = (level <= 11 ? 1 + (level - 1) * 0.5 : Math.min(12, 6 + (level - 11) * 0.07)) * DIFFS[diff].k * (puOn('slow') ? 0.5 : 1);
       wrap.style.setProperty('--spd', f.toFixed(2));
       wrap.style.setProperty('--fspd', ((level <= 11 ? 1 + (level - 1) * 0.15 : Math.min(4, 2.5 + (level - 11) * 0.017)) * DIFFS[diff].k).toFixed(2));
       wrap.classList.toggle('hard', level >= 4);
@@ -482,6 +507,25 @@
       speed();
       void hud.offsetWidth;
       hud.classList.add('bump');
+    };
+    const hudPu = hud.querySelector('.hud-pu');
+    const puPaint = () => {
+      const act = Object.keys(PU).filter(puOn);
+      hudPu.hidden = !act.length;
+      hudEl('pu').textContent = act.map((k) => PU[k].n + ' ' + Math.ceil((puEnd[k] - Date.now()) / 1000) + 's').join(' · ');
+      if (!act.length) { clearInterval(puTimer); puTimer = 0; speed(); }
+    };
+    const resetPu = () => {
+      Object.keys(puEnd).forEach((k) => { puEnd[k] = 0; });
+      puPaint();
+    };
+    const activatePu = (k) => {
+      puEnd[k] = Date.now() + PU[k].ms;
+      if (!puTimer) puTimer = setInterval(puPaint, 250);
+      puPaint();
+      speed();
+      sfx('power');
+      say(k === 'x2' ? '×2 punkty przez 10 s!' : k === 'slow' ? 'Spowolnienie czasu na 8 s!' : 'Magnes: większy zasięg trafień przez 8 s!');
     };
     const endGame = () => {
       if (!playing) return;
@@ -571,6 +615,7 @@
       nextWave = 500;
       clearTimeout(waveT);
       wrap.classList.remove('wave');
+      resetPu();
       fireBase = 500;
       hideFire();
       hideIce();
@@ -605,7 +650,7 @@
     const isFree = (t) => !t.closest('.bubble, a, button, p, .plank, .hero-badge, .open-status');
     // Pomoc przy celowaniu: dotyk tuż obok najbliższego bąbelka (zasięg zależy od poziomu trudności i magnesu) liczy się jako trafienie.
     // Gdy najbliższy jest bomba lub atrapa, pomocy nie ma, więc nie da się trafić jej przypadkiem.
-    const assistR = () => DIFFS[diff].assist;
+    const assistR = () => (puOn('magnet') ? 80 : DIFFS[diff].assist);
     const nearestBubble = (x, y) => {
       let best = null, bd = assistR();
       wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
@@ -737,7 +782,7 @@
       // Każdy bąbelek (także zbity wybuchem) zwiększa serię; co 4 zbite mnożnik rośnie o 1 (max ×10)
       const prevMult = multOf(streak);
       const award = (base) => {
-        const g = base * multOf(streak);
+        const g = base * multOf(streak) * (puOn('x2') ? 2 : 1);
         streak++;
         hits++;
         score = Math.min(MAX_PTS, score + g);
@@ -752,7 +797,7 @@
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
-          if (o === b || o === fire || o === ice || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy' || o.dataset.kind === 'shield') return;
+          if (o === b || o === fire || o === ice || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy' || o.dataset.kind === 'shield' || o.classList.contains('b-pu')) return;
           const r = o.getBoundingClientRect();
           if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
           if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
@@ -767,6 +812,9 @@
         gain = award(20);
         shield = true;
         say('🛡 Tarcza! Chroni przed jedną bombą');
+      } else if (kind === 'x2' || kind === 'slow' || kind === 'magnet') {
+        gain = award(20);
+        activatePu(kind);
       } else if (kind === 'ice') {
         unlock('ice');
         sfx('ice');
