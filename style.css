@@ -868,7 +868,7 @@ section { padding-block: var(--space-section); }
 html.game-lock, html.game-lock body { overflow: hidden; overscroll-behavior: none; }
 html.game-lock .hero { touch-action: none; }
 /* Elementy banera równomiernie rozłożone na całej wysokości ekranu (telefon, tablet, komputer) */
-@media (min-height: 501px) {
+@media (max-width: 639px) and (orientation: portrait) {
   .hero { align-items: stretch; padding-block: 2.5rem 2rem; }
   .hero-content { display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: 100%; }
   .hero h1, .hero p, .hero-meta { margin: 0; }
@@ -1107,3 +1107,9 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 /* Płonący bąbelek leci także podczas zamrożenia i wytapia w lodzie swój tor */
 .bubbles.freeze .bubble.b-fire.on { animation-play-state: running; }
 .bubbles.freeze::after { -webkit-mask-image: var(--melt, none); mask-image: var(--melt, none); -webkit-mask-composite: source-in; mask-composite: intersect; }
+
+/* Tablet i komputer: baner wyśrodkowany, z umiarkowanymi odstępami między elementami */
+@media (min-width: 640px) {
+  .hero-content { display: flex; flex-direction: column; align-items: center; gap: clamp(1.25rem, 3.5vh, 2.25rem); }
+  .hero h1, .hero p, .hero-meta { margin: 0; }
+}
