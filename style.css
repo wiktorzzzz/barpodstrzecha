@@ -1219,3 +1219,7 @@ html.game-lock .pause-btn { display: grid; }
 .hud-combo.up { animation: comboUp 0.45s ease-out; }
 @keyframes comboUp { 0% { transform: scale(1); } 40% { transform: scale(1.35); filter: brightness(1.4); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .hud-combo.up { animation: none; } }
+
+/* Zamrożony ekran: bąbelki ponad lodem, wyraźne i podświetlone */
+.bubbles.freeze .bubble:not(.popped) { z-index: 6; filter: brightness(1.35) saturate(1.5) contrast(1.1) drop-shadow(0 0 1.5px #06335c) drop-shadow(0 0 2px #06335c) drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #3fb4ff); }
+.bubbles.freeze::after { backdrop-filter: saturate(0.6) hue-rotate(165deg) brightness(1.05); background-color: rgba(120, 190, 240, 0.08); }
