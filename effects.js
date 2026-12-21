@@ -249,7 +249,7 @@
       slowFly.style.setProperty('--ft', (side === 'bottom' ? 7 : 9) * (slowK > 1 ? 1.4 : 1) + 's');
       slowFly.classList.remove('popped');
       slowFly.classList.add('on');
-    };    let nextFire = 150;
+    };    let nextFire = 10000;
     let fireBase = 500;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
     const spawnExtras = (n = 1) => {
@@ -757,7 +757,7 @@
       maxStreak = 0;
       maxLevel = 1;
       playing = false;
-      nextFire = 150;
+      nextFire = 10000;
       nextSlow = 250;
       hideSlowFly();
       nextStar = STAR_STEP;
@@ -1079,7 +1079,7 @@
         spawnSlowFly();
       }
       if (score >= nextFire) {
-        nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
+        nextFire = (Math.floor(score / 10000) + 1) * 10000;
         spawnFire();
       }
       showHud();
