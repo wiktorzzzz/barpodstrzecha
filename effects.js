@@ -217,7 +217,7 @@
     let puSeen = 0, puTimer = 0;
     const puOn = (k) => puEnd[k] > Date.now();
     // Latający bąbelek Slow: wlatuje z lewej, prawej lub dołu; zbity zwalnia wszystkie bąbelki
-    let nextSlow = 250;
+    let nextSlow = 50000;
     const slowFly = document.createElement('span');
     slowFly.className = 'bubble b-pu b-p-slow b-sfly';
     slowFly.dataset.kind = 'slow';
@@ -758,7 +758,7 @@
       maxLevel = 1;
       playing = false;
       nextFire = 10000;
-      nextSlow = 250;
+      nextSlow = 50000;
       hideSlowFly();
       nextStar = STAR_STEP;
       hideStar();
