@@ -1128,3 +1128,6 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
   html.game-lock .snd-btn { background: rgba(20, 12, 8, 0.8); }
   .bubbles.freeze::after { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(120, 190, 240, 0.28); }
 }
+
+/* Dotyk: pole trafienia każdego bąbelka ma co najmniej 44 px */
+@media (pointer: coarse) { .bubble::after { inset: -17px; } .bubble.b-ice::after { inset: -10px; } }

@@ -688,19 +688,21 @@
     // Pomoc przy celowaniu: dotyk tuż obok najbliższego bąbelka (zasięg zależy od poziomu trudności i magnesu) liczy się jako trafienie.
     // Gdy najbliższy jest bomba lub atrapa, pomocy nie ma, więc nie da się trafić jej przypadkiem.
     const assistR = () => (puOn('magnet') ? 80 : DIFFS[diff].assist);
-    const nearestBubble = (x, y) => {
-      let best = null, bd = assistR();
+    const nearestBubble = (x, y, safeOnly) => {
+      let best = null, bd = assistR() + (safeOnly ? 12 : 0);
       wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
         const r = o.getBoundingClientRect();
         if (!r.width) return;
         const cs = getComputedStyle(o);
         if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.15) return;
+        if (safeOnly && (o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy')) return;
         const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) - r.width / 2;
         if (d < bd) { bd = d; best = o; }
       });
       return best;
     };
     hero.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (!isFree(e.target)) return;
       const near = nearestBubble(e.clientX, e.clientY);
       if (near && near.dataset.kind !== 'bomb' && near.dataset.kind !== 'decoy') {
@@ -785,12 +787,25 @@
       setTimeout(() => { flash.remove(); hero.classList.remove('boom'); }, 700);
     };
 
+    wrap.addEventListener('contextmenu', (e) => e.preventDefault());
     wrap.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       initAudio();
       const b = e.target.closest('.bubble');
       if (pendingSave || !b || b.classList.contains('popped')) return;
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
       if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
+      // Dotyk w marginesie bomby lub atrapy (poza jej kołem) trafia w najbliższy zwykły bąbelek, jeśli taki jest obok
+      if (playing && (b.dataset.kind === 'bomb' || b.dataset.kind === 'decoy')) {
+        const br = b.getBoundingClientRect();
+        if (Math.hypot(e.clientX - (br.left + br.width / 2), e.clientY - (br.top + br.height / 2)) > br.width / 2 + 3) {
+          const alt = nearestBubble(e.clientX, e.clientY, true);
+          if (alt) {
+            alt.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: e.isPrimary, clientX: e.clientX, clientY: e.clientY }));
+            return;
+          }
+        }
+      }
       const { pop, plus } = burst(b);
       const kind = playing ? b.dataset.kind : '';
       if (!playing) {
