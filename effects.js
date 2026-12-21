@@ -256,7 +256,7 @@
       golds.forEach((g, i) => { g.dataset.kind = i === real ? 'bonus' : 'decoy'; });
     };
     shuffleGold();
-    const clearExtras = () => wrap.querySelectorAll('[data-extra]').forEach((el) => el.remove());
+    const clearExtras = () => wrap.querySelectorAll('[data-extra], .b-flame').forEach((el) => el.remove());
     // Fala bonusowa co 500 pkt: bomby znikają na 6 s, a z dołu leci gęsty rój bąbelków
     const bonusWave = () => {
       say('🌊 Fala bonusowa!');
@@ -301,7 +301,48 @@
       trailRaf = requestAnimationFrame(trailStep);
     };
     const startTrail = () => { if (!trailRaf) { trail = []; trailRaf = requestAnimationFrame(trailStep); } };
-    let iceT = 0;
+    // Latająca gwiazdka co 100 000 pkt: po zbiciu wyskakuje z niej kilka płonących bąbelków
+    const STAR_STEP = 100000;
+    let nextStar = STAR_STEP;
+    const star = document.createElement('span');
+    star.className = 'bubble b-star';
+    star.dataset.kind = 'star';
+    star.dataset.pts = '0';
+    star.style.setProperty('--gs', '42px');
+    star.style.setProperty('--gd', (5 * slowK).toFixed(1) + 's');
+    wrap.appendChild(star);
+    const hideStar = () => { star.classList.remove('on', 'popped'); };
+    const spawnStar = () => {
+      if (star.classList.contains('on')) return;
+      const W = wrap.offsetWidth, H = wrap.offsetHeight;
+      const amp = Math.min(W * 0.3, 220);
+      const sx = amp + 10 + Math.random() * Math.max(0, W - 2 * amp - 62);
+      star.style.setProperty('--sx', sx.toFixed(0) + 'px');
+      star.style.setProperty('--run', amp.toFixed(0) + 'px');
+      star.style.setProperty('--rise', (H + 120) + 'px');
+      star.classList.remove('popped');
+      star.classList.add('on');
+      say('⭐ Gwiazdka! Zbij ją!');
+    };
+    const spawnFlames = (cx, cy) => {
+      const n = slowK > 1 ? 5 : 7;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+        const dist = 70 + Math.random() * 90;
+        const f = document.createElement('span');
+        f.className = 'bubble b-flame';
+        f.dataset.kind = 'flame';
+        f.dataset.pts = '200';
+        f.style.setProperty('--gs', (24 + Math.random() * 8).toFixed(0) + 'px');
+        f.style.setProperty('--fx0', cx.toFixed(0) + 'px');
+        f.style.setProperty('--fy0', cy.toFixed(0) + 'px');
+        f.style.setProperty('--fx', (Math.cos(a) * dist).toFixed(0) + 'px');
+        f.style.setProperty('--fy', (Math.sin(a) * dist).toFixed(0) + 'px');
+        f.style.setProperty('--ft', (3.6 * slowK).toFixed(1) + 's');
+        wrap.appendChild(f);
+        setTimeout(() => f.remove(), 3.6 * slowK * 1000 + 100);
+      }
+    };    let iceT = 0;
     const hideIce = () => { clearTimeout(iceT); ice.classList.remove('on', 'popped'); };
     const spawnIce = () => {
       if (ice.classList.contains('on')) return;
@@ -649,6 +690,8 @@
       maxLevel = 1;
       playing = false;
       nextFire = 150;
+      nextStar = STAR_STEP;
+      hideStar();
       nextWave = 500;
       clearTimeout(waveT);
       wrap.classList.remove('wave');
@@ -738,6 +781,7 @@
       if (e.target.dataset && e.target.dataset.extra) { e.target.remove(); return; }
       if (e.target === ice) { if (e.animationName === 'iceAcross') hideIce(); return; }
       if (e.target === fire) { if (e.animationName === 'fireAcross') hideFire(); return; }
+      if (e.target === star) { if (e.animationName === 'starFall') hideStar(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
     });
     const burst = (b) => {
@@ -767,7 +811,7 @@
       pop.appendChild(plus);
       wrap.appendChild(pop);
       b.classList.add('popped');
-      if (b.dataset.extra) b.remove();
+      if (b.dataset.extra || b.dataset.kind === 'flame') b.remove();
       return { pop, plus };
     };
     const blastAll = () => {
@@ -864,7 +908,7 @@
         hideFire();
         const wr = wrap.getBoundingClientRect();
         wrap.querySelectorAll('.bubble:not(.popped)').forEach((o) => {
-          if (o === b || o === fire || o === ice || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy' || o.dataset.kind === 'shield' || o.classList.contains('b-pu')) return;
+          if (o === b || o === fire || o === ice || o === star || o.dataset.kind === 'flame' || o.dataset.kind === 'bomb' || o.dataset.kind === 'decoy' || o.dataset.kind === 'shield' || o.classList.contains('b-pu')) return;
           const r = o.getBoundingClientRect();
           if (r.right < wr.left || r.left > wr.right || r.bottom < wr.top || r.top > wr.bottom) return;
           if (parseFloat(getComputedStyle(o).opacity) < 0.05) return;
@@ -875,6 +919,13 @@
           setTimeout(() => s.pop.remove(), 950);
         });
         say('🔥 Wybuch! +' + gain + ' (następny ×2)');
+      } else if (kind === 'star') {
+        sfx('fire');
+        gain = award(500);
+        const sr = b.getBoundingClientRect(), swr = wrap.getBoundingClientRect();
+        hideStar();
+        spawnFlames(sr.left + sr.width / 2 - swr.left, sr.top + sr.height / 2 - swr.top);
+        say('⭐ Płonące bąbelki!');
       } else if (kind === 'shield') {
         gain = award(20);
         shield = true;
@@ -917,10 +968,14 @@
       plus.textContent = '+' + fmtHud(gain) + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
       unlockBombs();
       checkAch();
-      if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice') spawnExtras(1 + Math.min(4, Math.floor((level - 1) / 25)));
+      if (kind !== 'fire' && kind !== 'bonus' && kind !== 'ice' && kind !== 'star' && kind !== 'flame') spawnExtras(1 + Math.min(4, Math.floor((level - 1) / 25)));
       if (score >= nextWave) {
         nextWave += 500;
         bonusWave();
+      }
+      if (score >= nextStar) {
+        nextStar = (Math.floor(score / STAR_STEP) + 1) * STAR_STEP;
+        spawnStar();
       }
       if (score >= nextFire) {
         nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
