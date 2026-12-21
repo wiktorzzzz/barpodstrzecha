@@ -309,7 +309,7 @@
     star.dataset.kind = 'star';
     star.dataset.pts = '0';
     star.style.setProperty('--gs', '42px');
-    star.style.setProperty('--gd', (5 * slowK).toFixed(1) + 's');
+    star.style.setProperty('--gd', (slowK > 1 ? 12 : 9) + 's');
     wrap.appendChild(star);
     const hideStar = () => { star.classList.remove('on', 'popped'); };
     const spawnStar = () => {
