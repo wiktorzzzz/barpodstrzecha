@@ -1098,3 +1098,9 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 @keyframes againPulse { 0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(240, 169, 58, 0.35); } 50% { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(255, 212, 94, 0.35), 0 10px 34px rgba(240, 169, 58, 0.85); filter: brightness(1.12); } }
 .res-again:not([hidden]) { animation: againPulse 0.9s ease-in-out infinite; }
 .res-again:hover { animation-play-state: paused; }
+
+/* Komputer: baner na cały ekran, tak jak na telefonie */
+@media (min-width: 901px) and (min-height: 501px) {
+  .hero { min-height: calc(100vh - var(--header-real, var(--header-h))); }
+  @supports (height: 100dvh) { .hero { min-height: calc(var(--app-h, 100dvh) - var(--header-real, var(--header-h)) + 2px); margin-bottom: -1px; } }
+}
