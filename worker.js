@@ -12,7 +12,7 @@ const json = (data, status = 200) =>
 
 // Lista najlepszych wyników: {s: wynik, n: nick}; migracja ze starych list liczb i klucza "best"
 const MODES = ['easy', 'normal', 'hard'];
-const modeOf = (v) => (MODES.includes(v) ? v : 'normal');
+const modeOf = () => 'normal'; // jedna wspólna tablica rekordów dla wszystkich trybów
 const topKey = (mode) => (mode === 'normal' ? 'top' : 'top:' + mode);
 
 const readTop = async (env, mode) => {

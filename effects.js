@@ -208,7 +208,7 @@
     };
     let diff = 'normal';
     try { const d = localStorage.getItem('bpsDiff'); if (DIFFS[d]) diff = d; } catch (err) { /* brak dostępu do pamięci */ }
-    const rk = (name) => name + (diff === 'normal' ? '' : ':' + diff);
+    const rk = (name) => name; // jeden wspólny rekord dla wszystkich trybów
     // Bonusy czasowe: podwójne punkty, spowolnienie, magnes (większy zasięg trafień)
     const PU = { x2: { n: '×2', ms: 10000 }, slow: { n: 'Slow', ms: 8000 }, magnet: { n: 'Magnes', ms: 8000 } };
     const puEnd = { x2: 0, slow: 0, magnet: 0 };
@@ -388,10 +388,10 @@
     const normTop = (a) => a.map((e) => (typeof e === 'number' ? { s: e, n: '' } : e)).filter((e) => e && typeof e.s === 'number');
     const getName = () => { try { return (localStorage.getItem('bpsName') || '').trim(); } catch (err) { return ''; } };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const loadRecord = () => fetch('/api/record?mode=' + diff, { cache: 'no-store' })
+    const loadRecord = () => fetch('/api/record', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
-        if (typeof d.best !== 'number' || d.mode !== diff) return;
+        if (typeof d.best !== 'number') return;
         globalOk = true;
         best = d.best;
         if (Array.isArray(d.top)) top = normTop(d.top);
@@ -410,16 +410,16 @@
         if (!playing) hudEl('best').textContent = fmtHud(best);
       })
       .catch(() => { /* bez sieci zostaje rekord lokalny */ });
-    const sendRecord = (value, name) => { const mode = diff; return fetch('/api/record', {
+    const sendRecord = (value, name) => { return fetch('/api/record', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ score: value, name: name || '', mode: diff })
+      body: JSON.stringify({ score: value, name: name || '' })
     }).then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { if (Array.isArray(d.top) && d.mode === mode) { top = normTop(d.top); renderTop(); } return d; })
+      .then((d) => { if (Array.isArray(d.top) ) { top = normTop(d.top); renderTop(); } return d; })
       .catch(() => { /* ignoruj */ }); };
     const renderTop = () => {
       const el = result.querySelector('.res-top');
-      if (el && top.length) el.innerHTML = '<b>TOP 3 · ' + DIFFS[diff].n + '</b>' + top.slice(0, 3).map((v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + fmt(v.s) + '</em></span>').join('');
+      if (el && top.length) el.innerHTML = '<b>TOP 3</b>' + top.slice(0, 3).map((v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + fmt(v.s) + '</em></span>').join('');
     };
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
