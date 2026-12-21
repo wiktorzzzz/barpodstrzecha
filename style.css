@@ -944,7 +944,7 @@ html.game-lock .hero { touch-action: none; }
 
 /* Wyraźniejsze bąbelki tylko w trakcie gry */
 .bubbles.playing .bubble { border-width: 2px; border-color: rgba(255, 233, 180, 0.8); }
-.bubbles.playing .bubble:not(.b-bonus):not(.b-bomb):not(.b-fire):not(.b-shield) {
+.bubbles.playing .bubble:not(.b-bonus):not(.b-bomb):not(.b-fire):not(.b-shield):not(.b-star):not(.b-flame) {
   background: radial-gradient(circle at 30% 30%, rgba(255, 250, 230, 0.95), rgba(246, 196, 83, 0.45) 55%, rgba(246, 196, 83, 0.18) 100%);
   box-shadow: 0 0 12px 2px rgba(255, 220, 120, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.5);
 }
@@ -1131,3 +1131,34 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 
 /* Dotyk: pole trafienia każdego bąbelka ma co najmniej 44 px */
 @media (pointer: coarse) { .bubble::after { inset: -17px; } .bubble.b-ice::after { inset: -10px; } }
+
+/* Latająca gwiazdka (co 100 000 pkt) i płonące bąbelki, które z niej wyskakują */
+.bubble.b-star { display: none; }
+.bubbles.playing .bubble.b-star.on {
+  display: block; border: 0; border-radius: 0; bottom: auto; top: -60px; left: var(--sx, 0px);
+  filter: drop-shadow(0 0 8px rgba(255, 200, 40, 0.95)) drop-shadow(0 0 18px rgba(255, 140, 0, 0.7));
+  background: radial-gradient(circle at 50% 45%, #fff7c2 0 25%, #ffd23c 60%, #ff9d00 100%);
+  clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  animation: starFall calc(var(--gd) / var(--fspd, 1)) linear 0s infinite, starZig 1.6s ease-in-out infinite alternate,
+    starSpin 1.1s linear infinite, starPulse 0.5s ease-in-out infinite alternate;
+}
+.bubble.b-star::after { inset: -12px; clip-path: none; }
+@keyframes starFall {
+  0% { translate: 0 0; opacity: 0; }
+  6% { opacity: 1; }
+  94% { opacity: 1; }
+  100% { translate: 0 var(--rise, 110vh); opacity: 0; }
+}
+@keyframes starZig { from { transform: translateX(calc(var(--run, 60px) * -1)); } to { transform: translateX(var(--run, 60px)); } }
+@keyframes starSpin { to { rotate: 360deg; } }
+@keyframes starPulse { from { scale: 0.85; } to { scale: 1.25; } }.bubbles.playing .bubble.b-flame {
+  border: 0; bottom: auto; left: var(--fx0); top: var(--fy0); margin: -14px 0 0 -14px;
+  background: radial-gradient(circle at 50% 65%, #fff7b0 0 25%, #ffb12b 50%, #ff4d12 80%);
+  box-shadow: 0 0 10px 3px rgba(255, 120, 20, 0.9), 0 0 22px 8px rgba(255, 70, 0, 0.5);
+  animation: flameOut var(--ft, 3.6s) cubic-bezier(0.15, 0.7, 0.3, 1) forwards, fireFlicker 0.18s ease-in-out infinite alternate;
+}
+@keyframes flameOut {
+  0% { transform: translate3d(0, 0, 0); opacity: 1; }
+  45% { transform: translate3d(var(--fx), var(--fy), 0); opacity: 1; }
+  100% { transform: translate3d(calc(var(--fx) * 1.15), calc(var(--fy) * 1.15 - 160px), 0); opacity: 0; }
+}
