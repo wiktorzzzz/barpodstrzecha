@@ -1105,7 +1105,7 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 }
 
 /* Płonący bąbelek leci także podczas zamrożenia i wytapia w lodzie swój tor */
-.bubbles.freeze .bubble.b-fire.on { animation-play-state: running; }
+.bubbles.freeze .bubble.b-fire.on, .bubbles.freeze .bubble.b-flame, .bubbles.freeze .bubble.b-star.on { animation-play-state: running; }
 .bubbles.freeze::after { -webkit-mask-image: var(--melt, none); mask-image: var(--melt, none); -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 /* Tablet i komputer: baner wyśrodkowany, z umiarkowanymi odstępami między elementami */
