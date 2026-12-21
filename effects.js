@@ -550,7 +550,6 @@
         ? 'Nowy REKORD: ' + fmt(best)
         : 'Brakło ' + fmt(gap) + ' pkt do rekordu (' + fmt(prevBest) + ')';
       result.innerHTML =
-        '<button type="button" class="res-close" aria-label="Zamknij"' + (needName ? ' hidden' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>' +
         '<div class="res-title">Koniec gry' + (diff === 'normal' ? '' : ' · ' + DIFFS[diff].n) + '</div>' +
         '<div class="res-score' + (score >= 1e9 ? ' long' : '') + '">' + ICON.star + '<span>' + fmt(score) + '</span><small>pkt</small></div>' +
         '<div class="res-stats">' +
@@ -563,7 +562,8 @@
         '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
         (needName ? '<form class="res-name" autocomplete="off"><label>' + (record ? 'Nowy rekord!' : 'TOP 3!') + ' Podaj ksywę, aby zapisać wynik</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz wynik</button><small class="res-err"></small></form>' : '') +
         '<div class="res-top"></div>' +
-        '<button type="button" class="res-again"' + (needName ? ' hidden' : '') + '>Jeszcze raz</button>';
+        '<button type="button" class="res-again"' + (needName ? ' hidden' : '') + '>Jeszcze raz</button>' +
+        '<button type="button" class="res-close"' + (needName ? ' hidden' : '') + '>Zamknij</button>';
       renderTop();
       const again = result.querySelector('.res-again');
       const closeBtn = result.querySelector('.res-close');
