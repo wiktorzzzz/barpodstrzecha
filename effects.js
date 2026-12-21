@@ -189,7 +189,7 @@
     fire.className = 'bubble b-fire';
     fire.dataset.kind = 'fire';
     fire.dataset.pts = '100';
-    fire.style.setProperty('--gs', '16px');
+    fire.style.setProperty('--gs', '26px');
     fire.style.setProperty('--gd', (3.2 * slowK).toFixed(1) + 's');
     wrap.appendChild(fire);
     // Niebieski bąbelek: mały i bardzo szybki, usuwa wszystkie widoczne bomby i atrapy
@@ -589,7 +589,7 @@
       }
       const f = Math.min(12, 1 + stageOf(level) * 0.6) * DIFFS[diff].k * (puOn('slow') ? 0.5 : 1);
       wrap.style.setProperty('--spd', f.toFixed(2));
-      wrap.style.setProperty('--fspd', (Math.min(4, 1 + stageOf(level) * 0.2) * DIFFS[diff].k).toFixed(2));
+      wrap.style.setProperty('--fspd', (Math.min(2, 1 + stageOf(level) * 0.1) * DIFFS[diff].k).toFixed(2));
       wrap.classList.toggle('hard', level >= 4);
       wrap.classList.toggle('hard2', level >= 7);
     };
