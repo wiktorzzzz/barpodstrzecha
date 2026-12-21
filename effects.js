@@ -269,17 +269,28 @@
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
-      // Losowy punkt startu na dole i losowy kierunek lotu (w lewo lub w prawo), cały tor mieści się w banerze
+      // Losowa krawędź startu (lewa, prawa lub dół) i losowy kierunek lotu przez baner
       const W = wrap.offsetWidth, H = wrap.offsetHeight;
-      const sx = W * (0.06 + Math.random() * 0.88);
-      let dx = -sx + Math.random() * W;
-      if (Math.abs(dx) < W * 0.15) dx = (Math.random() < 0.5 ? -1 : 1) * W * 0.15;
-      dx = Math.max(-sx, Math.min(W - sx, dx));
+      const side = ['left', 'right', 'bottom'][Math.floor(Math.random() * 3)];
+      let sx, sb, dx, rise;
+      if (side === 'bottom') {
+        sx = W * (0.06 + Math.random() * 0.88);
+        dx = Math.max(-sx, Math.min(W - sx, -sx + Math.random() * W));
+        if (Math.abs(dx) < W * 0.15) dx = Math.max(-sx, Math.min(W - sx, (Math.random() < 0.5 ? -1 : 1) * W * 0.15));
+        sb = -40;
+        rise = H + 40;
+      } else {
+        sb = H * (0.15 + Math.random() * 0.6);
+        sx = side === 'left' ? -30 : W + 10;
+        dx = side === 'left' ? W + 40 : -(W + 40);
+        rise = (Math.random() - 0.3) * H * 0.9;
+        rise = Math.max(-sb + 20, Math.min(H - sb - 20, rise));
+      }
       fire.style.setProperty('--sx', sx.toFixed(0) + 'px');
+      fire.style.setProperty('--sb', sb.toFixed(0) + 'px');
       fire.style.setProperty('--run', dx.toFixed(0) + 'px');
-      fire.style.setProperty('--rise', (H + 40) + 'px');
-      fire.style.setProperty('--ang', (180 - Math.atan2(H, -dx) * 180 / Math.PI).toFixed(1) + 'deg');
-      fire.classList.remove('popped');
+      fire.style.setProperty('--rise', rise.toFixed(0) + 'px');
+      fire.style.setProperty('--ang', (180 - Math.atan2(rise, -dx) * 180 / Math.PI).toFixed(1) + 'deg');      fire.classList.remove('popped');
       fire.classList.add('on');
     };
     // Płonący bąbelek topi lód na swoim torze lotu: w zamrożonym ekranie zostaje wytopiona ścieżka
