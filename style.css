@@ -1066,18 +1066,20 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 
 .diff-sel, html.game-lock .diff-sel { display: none !important; }
 
-/* Ekran zamrożenia: złota poświata i napis na czas działania żółtego bąbelka */
+/* Zamrożony ekran: lód, szron na brzegach, pęknięcia i napis */
 .bubbles.freeze::after {
   content: "❄ ZAMROŻONE ❄";
   position: absolute; inset: 0; z-index: 5; pointer-events: none;
   display: grid; place-items: center;
-  font-weight: 800; font-size: clamp(1.4rem, 6vw, 3rem); line-height: 1; letter-spacing: 0.12em; color: #fff6d6;
-  text-shadow: 0 0 12px #ffb300, 0 0 28px #ff8c00;
+  font-weight: 800; font-size: clamp(1.4rem, 6vw, 3rem); line-height: 1; letter-spacing: 0.12em; color: #f2fbff;
+  text-shadow: 0 0 10px #7fd8ff, 0 0 26px #1e9bff, 0 2px 0 rgba(0, 60, 110, 0.5);
   background:
-    radial-gradient(ellipse at center, rgba(255, 220, 120, 0.1) 30%, rgba(255, 170, 40, 0.42) 100%),
-    rgba(255, 200, 90, 0.12);
-  box-shadow: inset 0 0 60px 16px rgba(255, 195, 70, 0.75), inset 0 0 0 3px rgba(255, 238, 190, 0.9);
-  backdrop-filter: saturate(0.8) brightness(1.05);
-  animation: freezeIn 0.25s ease-out;
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.55) 38.4%, transparent 38.9%),
+    linear-gradient(62deg, transparent 56%, rgba(255, 255, 255, 0.45) 56.3%, transparent 56.8%),
+    linear-gradient(160deg, transparent 22%, rgba(255, 255, 255, 0.4) 22.3%, transparent 22.8%),
+    radial-gradient(ellipse at center, rgba(170, 225, 255, 0.18) 25%, rgba(90, 190, 255, 0.5) 70%, rgba(235, 250, 255, 0.85) 100%);
+  box-shadow: inset 0 0 70px 22px rgba(200, 240, 255, 0.9), inset 0 0 0 4px rgba(240, 252, 255, 0.95);
+  backdrop-filter: saturate(0.35) hue-rotate(165deg) brightness(1.1) contrast(1.05) blur(1px);
+  animation: freezeIn 0.3s ease-out;
 }
 @keyframes freezeIn { from { opacity: 0; } to { opacity: 1; } }
