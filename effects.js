@@ -24,10 +24,11 @@
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].includes(e.key)) e.preventDefault();
   });
+  const doc0 = document.documentElement;
   let lastTap = 0;
   document.addEventListener('touchend', (e) => {
     const now = Date.now();
-    if (now - lastTap < 300) e.preventDefault();
+    if (now - lastTap < 300 && !doc0.classList.contains('game-lock')) e.preventDefault();
     lastTap = now;
   }, { passive: false });
 
@@ -219,7 +220,7 @@
     let fireBase = 500;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
     const spawnExtras = (n = 1) => {
-      for (let k = 0; k < n && wrap.querySelectorAll('[data-extra]').length < 60; k++) {
+      for (let k = 0; k < n && wrap.querySelectorAll('[data-extra]').length < (slowK > 1 ? 36 : 60); k++) {
         const tier = Math.floor(Math.random() * 3);
         const b = document.createElement('span');
         const isShield = playing && !shield && score >= 80 && Date.now() - shieldSeen > 45000 && Math.random() < 0.03;
@@ -291,9 +292,9 @@
         const fr = fire.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
         const x = fr.left + fr.width / 2 - wr.left, y = fr.top + fr.height / 2 - wr.top;
         const last = trail[trail.length - 1];
-        if (!last || Math.hypot(x - last[0], y - last[1]) > 14) {
+        if (!last || Math.hypot(x - last[0], y - last[1]) > 22) {
           trail.push([x, y]);
-          if (trail.length > 70) trail.shift();
+          if (trail.length > 36) trail.shift();
           wrap.style.setProperty('--melt', trail.map((p) => 'radial-gradient(circle 46px at ' + p[0].toFixed(0) + 'px ' + p[1].toFixed(0) + 'px, transparent 0 62%, #000 100%)').join(','));
         }
       }
@@ -724,9 +725,11 @@
       if (playing && e.key === 'Escape') { e.preventDefault(); endGame(); return; }
       if (playing && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'End', 'Home'].includes(e.key)) e.preventDefault();
     });
+    document.addEventListener('visibilitychange', () => wrap.classList.toggle('idle', document.hidden));
     if ('IntersectionObserver' in window) {
       new IntersectionObserver((entries) => {
         if (!entries[0].isIntersecting && playing) endGame();
+        wrap.classList.toggle('idle', !entries[0].isIntersecting);
       }, { threshold: 0.1 }).observe(hero);
     }
     wrap.addEventListener('animationiteration', (e) => {
