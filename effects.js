@@ -335,23 +335,40 @@
       star.classList.add('on');
       say('⭐ Gwiazdka! Zbij ją!');
     };
-    const spawnFlames = (cx, cy) => {
+    // Płonące bąbelki z gwiazdki wlatują kolejno z losowej krawędzi: lewej, prawej lub dołu
+    const spawnFlames = () => {
       const n = slowK > 1 ? 5 : 7;
+      const W = wrap.offsetWidth, H = wrap.offsetHeight;
+      const dur = 3.4 * slowK;
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
-        const dist = 70 + Math.random() * 90;
-        const f = document.createElement('span');
-        f.className = 'bubble b-flame';
-        f.dataset.kind = 'flame';
-        f.dataset.pts = '200';
-        f.style.setProperty('--gs', (24 + Math.random() * 8).toFixed(0) + 'px');
-        f.style.setProperty('--fx0', cx.toFixed(0) + 'px');
-        f.style.setProperty('--fy0', cy.toFixed(0) + 'px');
-        f.style.setProperty('--fx', (Math.cos(a) * dist).toFixed(0) + 'px');
-        f.style.setProperty('--fy', (Math.sin(a) * dist).toFixed(0) + 'px');
-        f.style.setProperty('--ft', (3.6 * slowK).toFixed(1) + 's');
-        wrap.appendChild(f);
-        setTimeout(() => f.remove(), 3.6 * slowK * 1000 + 100);
+        setTimeout(() => {
+          if (!playing) return;
+          const side = ['left', 'right', 'bottom'][Math.floor(Math.random() * 3)];
+          let sx, sb, dx, rise;
+          if (side === 'bottom') {
+            sx = W * (0.08 + Math.random() * 0.84);
+            dx = Math.max(-sx + 20, Math.min(W - sx - 20, (Math.random() - 0.5) * W * 0.6));
+            sb = -40;
+            rise = H + 60;
+          } else {
+            sb = H * (0.15 + Math.random() * 0.6);
+            sx = side === 'left' ? -40 : W + 10;
+            dx = side === 'left' ? W + 80 : -(W + 80);
+            rise = Math.max(-sb + 20, Math.min(H - sb - 20, (Math.random() - 0.3) * H * 0.9));
+          }
+          const f = document.createElement('span');
+          f.className = 'bubble b-flame';
+          f.dataset.kind = 'flame';
+          f.dataset.pts = '200';
+          f.style.setProperty('--gs', (24 + Math.random() * 8).toFixed(0) + 'px');
+          f.style.setProperty('--sx', sx.toFixed(0) + 'px');
+          f.style.setProperty('--sb', sb.toFixed(0) + 'px');
+          f.style.setProperty('--run', dx.toFixed(0) + 'px');
+          f.style.setProperty('--rise', rise.toFixed(0) + 'px');
+          f.style.setProperty('--ft', dur.toFixed(1) + 's');
+          wrap.appendChild(f);
+          setTimeout(() => f.remove(), dur * 1000 + 100);
+        }, i * 280);
       }
     };    let iceT = 0;
     const hideIce = () => { clearTimeout(iceT); ice.classList.remove('on', 'popped'); };
@@ -954,7 +971,7 @@
         gain = award(500);
         const sr = b.getBoundingClientRect(), swr = wrap.getBoundingClientRect();
         hideStar();
-        spawnFlames(sr.left + sr.width / 2 - swr.left, sr.top + sr.height / 2 - swr.top);
+        spawnFlames();
         say('⭐ Płonące bąbelki!');
       } else if (kind === 'shield') {
         gain = award(20);
