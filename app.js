@@ -39,35 +39,35 @@ const menuData = [
   { cat: "Napoje zimne", name: "Sok pomidorowy", desc: "Schłodzony sok pomidorowy", portion: "330 ml", price: "6,00 zł", img: "sok.jpg" },
   { cat: "Napoje zimne", name: "Sok Tarczyn", desc: "Jabłko, pomarańcza, czarna porzeczka", price: "6,00 zł", img: "sok.jpg" },
   { cat: "Napoje zimne", name: "Tymbark", desc: "Jabłko–mięta, jabłko–wiśnia", price: "6,00 zł", img: "tymbark.jpg" },
-  { cat: "Alkohole mocne", name: "Chivas Regal 12", desc: "Whisky szkocka", portion: "40 ml", price: "15,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Jack Daniel's", desc: "Whiskey tennessee", portion: "40 ml", price: "15,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Jameson", desc: "Whiskey irlandzka", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Ballantine's", desc: "Whisky szkocka", portion: "40 ml", price: "12,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Grant's", desc: "Whisky szkocka", portion: "40 ml", price: "12,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Jägermeister", desc: "Likier ziołowy", portion: "40 ml", price: "12,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Captain Morgan Spiced Gold", desc: "Rum", portion: "40 ml", price: "11,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Bacardi Carta Blanca", desc: "Rum", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Campari", desc: "Aperitif", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Absolut", desc: "Wódka", portion: "40 ml", price: "10,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Finlandia", desc: "Wódka", portion: "40 ml", price: "9,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Pistacjowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Bacardi Spiced", desc: "Rum", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Havana Club", desc: "Rum", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Zubrówka Biała", desc: "Wódka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Wyborowa", desc: "Wódka", portion: "40 ml", price: "8,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Błogi Karmel", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Pigwowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Orzech Laskowy", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Kawowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Malinowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Wiśniowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Truskawkowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Śliwkowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Morelowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Soplica Egzotyczna", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Lubelska Cytrynowa", desc: "Wódka smakowa", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Żołądkowa Gorzka", desc: "Wódka smakowa", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
-  { cat: "Alkohole mocne", name: "Stock", desc: "Wódka", portion: "40 ml", price: "8,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki", name: "Absolut", desc: "Wódka", portion: "40 ml", price: "10,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki", name: "Finlandia", desc: "Wódka", portion: "40 ml", price: "9,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki", name: "Zubrówka Biała", desc: "Wódka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki", name: "Wyborowa", desc: "Wódka", portion: "40 ml", price: "8,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki", name: "Stock", desc: "Wódka", portion: "40 ml", price: "8,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki smakowe", name: "Lubelska Cytrynowa", desc: "Wódka smakowa", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Wódki smakowe", name: "Żołądkowa Gorzka", desc: "Wódka smakowa", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Pistacjowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Błogi Karmel", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Pigwowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Orzech Laskowy", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Kawowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Malinowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Wiśniowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Truskawkowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Śliwkowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Morelowa", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Nalewki", name: "Soplica Egzotyczna", desc: "Nalewka", portion: "40 ml", price: "7,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Whisky", name: "Chivas Regal 12", desc: "Whisky szkocka", portion: "40 ml", price: "15,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Whisky", name: "Jack Daniel's", desc: "Whiskey tennessee", portion: "40 ml", price: "15,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Whisky", name: "Jameson", desc: "Whiskey irlandzka", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Whisky", name: "Ballantine's", desc: "Whisky szkocka", portion: "40 ml", price: "12,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Whisky", name: "Grant's", desc: "Whisky szkocka", portion: "40 ml", price: "12,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Rumy", name: "Captain Morgan Spiced Gold", desc: "Rum", portion: "40 ml", price: "11,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Rumy", name: "Bacardi Carta Blanca", desc: "Rum", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Rumy", name: "Bacardi Spiced", desc: "Rum", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Rumy", name: "Havana Club", desc: "Rum", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Likiery i aperitify", name: "Jägermeister", desc: "Likier ziołowy", portion: "40 ml", price: "12,00 zł", img: "alkohole.jpg" },
+  { cat: "Alkohole mocne", group: "Likiery i aperitify", name: "Campari", desc: "Aperitif", portion: "40 ml", price: "13,00 zł", img: "alkohole.jpg" },
   { cat: "Piwa", name: "Piwo lane", desc: "Piwo z kranu, podawane schłodzone", portion: "500 ml", price: "11,00 zł", img: "piwo-lane.jpg" },
   { cat: "Piwa", name: "Piwo lane małe", desc: "Piwo z kranu, podawane schłodzone", portion: "330 ml", price: "10,00 zł", img: "piwo-lane.jpg" },
   { cat: "Piwa", name: "Książęce Pszeniczne", desc: "Piwo pszeniczne w butelce", price: "11,00 zł", img: "ksiazece.jpg" },
@@ -116,9 +116,17 @@ desktopQuery.addEventListener('change', e => { if (e.matches) setNav(false); });
 // Renderowanie kart menu
 function renderMenu() {
   menuGrid.innerHTML = '';
+  let lastGroup = '';
   menuData
     .filter(item => currentCategory === 'all' || item.cat === currentCategory)
     .forEach(item => {
+      if (currentCategory !== 'all' && item.group && item.group !== lastGroup) {
+        const h = document.createElement('h3');
+        h.className = 'menu-group';
+        h.textContent = item.group;
+        menuGrid.appendChild(h);
+      }
+      lastGroup = item.group || '';
       const card = document.createElement('button');
       card.type = 'button';
       card.className = 'menu-card';
@@ -128,7 +136,7 @@ function renderMenu() {
           <span class="dish-icon">${svgIcon(catIcons[item.cat] || 'utensils')}</span>
           <span class="card-body">
             <span class="card-top">
-              <span class="dish-category">${item.cat}</span>
+              <span class="dish-category">${item.group || item.cat}</span>
               ${item.portion ? `<span class="dish-portion">${item.portion}</span>` : ''}
             </span>
             <span class="card-header">
