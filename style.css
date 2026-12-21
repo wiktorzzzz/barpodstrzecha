@@ -944,7 +944,7 @@ html.game-lock .hero { touch-action: none; }
 
 /* Wyraźniejsze bąbelki tylko w trakcie gry */
 .bubbles.playing .bubble { border-width: 2px; border-color: rgba(255, 233, 180, 0.8); }
-.bubbles.playing .bubble:not(.b-bonus):not(.b-bomb):not(.b-fire):not(.b-shield):not(.b-star):not(.b-flame) {
+.bubbles.playing .bubble:not(.b-bonus):not(.b-bomb):not(.b-fire):not(.b-shield):not(.b-star):not(.b-flame):not(.b-sfly) {
   background: radial-gradient(circle at 30% 30%, rgba(255, 250, 230, 0.95), rgba(246, 196, 83, 0.45) 55%, rgba(246, 196, 83, 0.18) 100%);
   box-shadow: 0 0 12px 2px rgba(255, 220, 120, 0.45), inset 0 0 8px rgba(255, 255, 255, 0.5);
 }
@@ -1193,3 +1193,12 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 /* Płonący bąbelek: większe pole trafienia */
 .bubble.b-fire::after { inset: -14px; }
 @media (pointer: coarse) { .bubble.b-fire::after { inset: -20px; } }
+
+/* Latający bąbelek Slow */
+.bubbles.playing .bubble.b-sfly:not(.on) { display: none; }
+.bubbles.playing .bubble.b-sfly.on {
+  left: var(--sx); bottom: var(--sb, -50px);
+  animation: fireAcross var(--ft, 8s) linear 0s infinite, fireFlicker 0.5s ease-in-out infinite alternate;
+}
+.bubble.b-sfly::after { inset: -14px; }
+.bubbles.freeze .bubble.b-sfly.on { animation-play-state: running; }
