@@ -1075,7 +1075,7 @@
         spawnStar();
       }
       if (score >= nextSlow && playing && !puOn('slow')) {
-        nextSlow = score + 600;
+        nextSlow = (Math.floor(score / 10000) + 1) * 10000;
         spawnSlowFly();
       }
       if (score >= nextFire) {
