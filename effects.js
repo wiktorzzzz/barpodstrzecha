@@ -267,8 +267,16 @@
     const hideFire = () => { fire.classList.remove('on', 'popped'); };
     const spawnFire = () => {
       if (fire.classList.contains('on')) return;
-      fire.style.setProperty('--run', (wrap.offsetWidth + 80) + 'px');
-      fire.style.setProperty('--ang', Math.atan2(wrap.offsetHeight, wrap.offsetWidth) * 180 / Math.PI + 'deg');
+      // Losowy punkt startu na dole i losowy kierunek lotu (w lewo lub w prawo), cały tor mieści się w banerze
+      const W = wrap.offsetWidth, H = wrap.offsetHeight;
+      const sx = W * (0.06 + Math.random() * 0.88);
+      let dx = -sx + Math.random() * W;
+      if (Math.abs(dx) < W * 0.15) dx = (Math.random() < 0.5 ? -1 : 1) * W * 0.15;
+      dx = Math.max(-sx, Math.min(W - sx, dx));
+      fire.style.setProperty('--sx', sx.toFixed(0) + 'px');
+      fire.style.setProperty('--run', dx.toFixed(0) + 'px');
+      fire.style.setProperty('--rise', (H + 40) + 'px');
+      fire.style.setProperty('--ang', (180 - Math.atan2(H, -dx) * 180 / Math.PI).toFixed(1) + 'deg');
       fire.classList.remove('popped');
       fire.classList.add('on');
     };
