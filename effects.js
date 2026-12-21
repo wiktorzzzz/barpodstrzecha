@@ -216,7 +216,40 @@
     const puEnd = { x2: 0, slow: 0, magnet: 0 };
     let puSeen = 0, puTimer = 0;
     const puOn = (k) => puEnd[k] > Date.now();
-    let nextFire = 150;
+    // Latający bąbelek Slow: wlatuje z lewej, prawej lub dołu; zbity zwalnia wszystkie bąbelki
+    let nextSlow = 250;
+    const slowFly = document.createElement('span');
+    slowFly.className = 'bubble b-pu b-p-slow b-sfly';
+    slowFly.dataset.kind = 'slow';
+    slowFly.dataset.lbl = '⏱';
+    slowFly.dataset.pts = '20';
+    slowFly.style.setProperty('--gs', '38px');
+    wrap.appendChild(slowFly);
+    const hideSlowFly = () => slowFly.classList.remove('on', 'popped');
+    const spawnSlowFly = () => {
+      if (slowFly.classList.contains('on')) return;
+      const W = wrap.offsetWidth, H = wrap.offsetHeight;
+      const side = ['left', 'right', 'bottom'][Math.floor(Math.random() * 3)];
+      let sx, sb, dx, rise;
+      if (side === 'bottom') {
+        sx = W * (0.1 + Math.random() * 0.8);
+        dx = Math.max(-sx + 20, Math.min(W - sx - 20, (Math.random() - 0.5) * W * 0.6));
+        sb = -50;
+        rise = H + 60;
+      } else {
+        sb = H * (0.15 + Math.random() * 0.6);
+        sx = side === 'left' ? -50 : W + 10;
+        dx = side === 'left' ? W + 90 : -(W + 90);
+        rise = Math.max(-sb + 20, Math.min(H - sb - 20, (Math.random() - 0.3) * H * 0.9));
+      }
+      slowFly.style.setProperty('--sx', sx.toFixed(0) + 'px');
+      slowFly.style.setProperty('--sb', sb.toFixed(0) + 'px');
+      slowFly.style.setProperty('--run', dx.toFixed(0) + 'px');
+      slowFly.style.setProperty('--rise', rise.toFixed(0) + 'px');
+      slowFly.style.setProperty('--ft', (side === 'bottom' ? 7 : 9) * (slowK > 1 ? 1.4 : 1) + 's');
+      slowFly.classList.remove('popped');
+      slowFly.classList.add('on');
+    };    let nextFire = 150;
     let fireBase = 500;
     // Każdy zbity bąbelek rodzi jeden nowy; jest jednorazowy i znika po jednym przelocie
     const spawnExtras = (n = 1) => {
@@ -725,6 +758,8 @@
       maxLevel = 1;
       playing = false;
       nextFire = 150;
+      nextSlow = 250;
+      hideSlowFly();
       nextStar = STAR_STEP;
       hideStar();
       nextWave = 500;
@@ -815,6 +850,7 @@
     wrap.addEventListener('animationiteration', (e) => {
       if (e.target.dataset && e.target.dataset.extra) { e.target.remove(); return; }
       if (e.target === ice) { if (e.animationName === 'iceAcross') hideIce(); return; }
+      if (e.target === slowFly) { if (e.animationName === 'fireAcross') hideSlowFly(); return; }
       if (e.target === fire) { if (e.animationName === 'fireAcross') hideFire(); return; }
       if (e.target === star) { if (e.animationName === 'starFall') hideStar(); return; }
       if (e.target.classList && e.target.classList.contains('bubble')) e.target.classList.remove('popped');
@@ -992,6 +1028,7 @@
         say('🛡 Tarcza! Chroni przed jedną bombą');
       } else if (kind === 'x2' || kind === 'slow' || kind === 'magnet') {
         gain = award(20);
+        if (b === slowFly) hideSlowFly();
         activatePu(kind);
       } else if (kind === 'ice') {
         unlock('ice');
@@ -1036,6 +1073,10 @@
       if (score >= nextStar) {
         nextStar = (Math.floor(score / STAR_STEP) + 1) * STAR_STEP;
         spawnStar();
+      }
+      if (score >= nextSlow && playing && !puOn('slow')) {
+        nextSlow = score + 600;
+        spawnSlowFly();
       }
       if (score >= nextFire) {
         nextFire = 150 + (Math.floor((score - 150) / 300) + 1) * 300;
