@@ -1151,16 +1151,18 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 }
 @keyframes starZig { from { transform: translateX(calc(var(--run, 60px) * -1)); } to { transform: translateX(var(--run, 60px)); } }
 @keyframes starSpin { to { rotate: 360deg; } }
-@keyframes starPulse { from { scale: 0.85; } to { scale: 1.25; } }.bubbles.playing .bubble.b-flame {
-  border: 0; bottom: auto; left: var(--fx0); top: var(--fy0); margin: -14px 0 0 -14px;
+@keyframes starPulse { from { scale: 0.85; } to { scale: 1.25; } }
+.bubbles.playing .bubble.b-flame {
+  border: 0; left: var(--sx); bottom: var(--sb, -40px);
   background: radial-gradient(circle at 50% 65%, #fff7b0 0 25%, #ffb12b 50%, #ff4d12 80%);
   box-shadow: 0 0 10px 3px rgba(255, 120, 20, 0.9), 0 0 22px 8px rgba(255, 70, 0, 0.5);
-  animation: flameOut var(--ft, 3.6s) cubic-bezier(0.15, 0.7, 0.3, 1) forwards, fireFlicker 0.18s ease-in-out infinite alternate;
+  animation: flameAcross var(--ft, 3.4s) linear forwards, fireFlicker 0.18s ease-in-out infinite alternate;
 }
-@keyframes flameOut {
-  0% { transform: translate3d(0, 0, 0); opacity: 1; }
-  45% { transform: translate3d(var(--fx), var(--fy), 0); opacity: 1; }
-  100% { transform: translate3d(calc(var(--fx) * 1.15), calc(var(--fy) * 1.15 - 160px), 0); opacity: 0; }
+@keyframes flameAcross {
+  0% { transform: translate3d(0, 0, 0); opacity: 0; }
+  8% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translate3d(var(--run), calc(var(--rise) * -1), 0); opacity: 0; }
 }
 
 /* Kruszenie lodu przy tapnięciu w zamrożeniu */
