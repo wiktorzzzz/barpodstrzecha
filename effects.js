@@ -497,9 +497,10 @@
     };
     // Co 100 pkt nowy poziom (do 100): tempo, szybkość płomienia, liczba bąbelków i ich rozmiar rosną z poziomem
     const MAX_LVL = 100;
-    // Progi rosną (100, 250, 450, 700 ... pkt) do poziomu 100 (252 450 pkt), dalej każdy poziom co 100 000 pkt
+    const LVL_CAP = 500;
+    // Progi rosną (100, 250, 450, 700 ... pkt) do poziomu 100 (252 450 pkt), dalej każdy poziom co 100 000 pkt, aż do MAX 500
     const lvlStart = (lv) => (lv <= MAX_LVL ? 25 * (lv - 1) * (lv + 2) : lvlStart(MAX_LVL) + (lv - MAX_LVL) * 100000);
-    const lvlOf = (s) => (s >= lvlStart(MAX_LVL) ? MAX_LVL + Math.floor((s - lvlStart(MAX_LVL)) / 100000) : Math.max(1, Math.floor((-1 + Math.sqrt(9 + (4 * s) / 25)) / 2 + 1e-9)));
+    const lvlOf = (s) => (s >= lvlStart(MAX_LVL) ? Math.min(LVL_CAP, MAX_LVL + Math.floor((s - lvlStart(MAX_LVL)) / 100000)) : Math.max(1, Math.floor((-1 + Math.sqrt(9 + (4 * s) / 25)) / 2 + 1e-9)));
     // Tempo rośnie etapami: co 5 poziomów nowy etap (poziomy 1–5 etap 0, 6–10 etap 1 itd.)
     const stageOf = (lv) => Math.floor((lv - 1) / 5);
     const speed = () => {
@@ -522,9 +523,9 @@
       hudEl('score').textContent = fmtHud(score);
       hudEl('streak').textContent = streak;
       hudEl('mult').textContent = '×' + mult + ' · ' + (mult >= 10 ? 'MAX' : (streak % 4) + '/4');
-      hudEl('level').textContent = level;
+      hudEl('level').textContent = level >= LVL_CAP ? 'MAX' : level;
       hudEl('best').textContent = fmtHud(Math.max(best, score));
-      hudBar.style.setProperty('width', Math.max(0, Math.min(100, (score - lvlStart(level)) / (lvlStart(level + 1) - lvlStart(level)) * 100)).toFixed(1) + '%');
+      hudBar.style.setProperty('width', (level >= LVL_CAP ? 100 : Math.max(0, Math.min(100, (score - lvlStart(level)) / (lvlStart(level + 1) - lvlStart(level)) * 100))).toFixed(1) + '%');
       hudCombo.classList.toggle('hot', streak >= 4);
       hudShield.hidden = !shield;
       hud.className = 'pop-hud live';
@@ -910,7 +911,7 @@
       showHud();
       if (level > prevLevel) sfx('level');
       else if (kind !== 'fire' && kind !== 'ice') sfx('pop', streak);
-      if (level > prevLevel) say(level === MAX_LVL ? 'Poziom 100! Dalej co 100 000 pkt 🔥' : 'Poziom ' + level + (stageOf(level) > stageOf(prevLevel) ? '! Szybciej ⚡' : '!'));
+      if (level > prevLevel) say(level >= LVL_CAP ? 'MAX poziom 500! 🔥' : level === MAX_LVL ? 'Poziom 100! Dalej co 100 000 pkt 🔥' : 'Poziom ' + level + (stageOf(level) > stageOf(prevLevel) ? '! Szybciej ⚡' : '!'));
       else if (multOf(streak) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (multOf(streak)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
