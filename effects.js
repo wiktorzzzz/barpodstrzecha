@@ -497,6 +497,8 @@
     };
     // Co 100 pkt nowy poziom (do 100): tempo, szybkość płomienia, liczba bąbelków i ich rozmiar rosną z poziomem
     const MAX_LVL = 100;
+    // Tempo rośnie etapami: co 5 poziomów nowy etap (poziomy 1–5 etap 0, 6–10 etap 1 itd.)
+    const stageOf = (lv) => Math.floor((lv - 1) / 5);
     const speed = () => {
       const nd = diffOf(level);
       if (nd !== diff) {
@@ -504,9 +506,9 @@
         unlockBombs();
         if (playing) say('Tryb: ' + DIFFS[diff].n);
       }
-      const f = (level <= 11 ? 1 + (level - 1) * 0.5 : Math.min(12, 6 + (level - 11) * 0.07)) * DIFFS[diff].k * (puOn('slow') ? 0.5 : 1);
+      const f = Math.min(12, 1 + stageOf(level) * 0.6) * DIFFS[diff].k * (puOn('slow') ? 0.5 : 1);
       wrap.style.setProperty('--spd', f.toFixed(2));
-      wrap.style.setProperty('--fspd', ((level <= 11 ? 1 + (level - 1) * 0.15 : Math.min(4, 2.5 + (level - 11) * 0.017)) * DIFFS[diff].k).toFixed(2));
+      wrap.style.setProperty('--fspd', (Math.min(4, 1 + stageOf(level) * 0.2) * DIFFS[diff].k).toFixed(2));
       wrap.classList.toggle('hard', level >= 4);
       wrap.classList.toggle('hard2', level >= 7);
     };
@@ -905,7 +907,7 @@
       showHud();
       if (level > prevLevel) sfx('level');
       else if (kind !== 'fire' && kind !== 'ice') sfx('pop', streak);
-      if (level > prevLevel) say(level >= MAX_LVL ? 'MAX poziom 100! 🔥' : 'Poziom ' + level + '! Szybciej ⚡');
+      if (level > prevLevel) say(level >= MAX_LVL ? 'MAX poziom 100! 🔥' : 'Poziom ' + level + (stageOf(level) > stageOf(prevLevel) ? '! Szybciej ⚡' : '!'));
       else if (multOf(streak) > prevMult) say(streak + ' z rzędu! Mnożnik ×' + (multOf(streak)));
       if (navigator.vibrate) navigator.vibrate(12);
       setTimeout(() => pop.remove(), 950);
