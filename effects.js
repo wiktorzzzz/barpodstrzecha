@@ -497,6 +497,9 @@
     };
     // Co 100 pkt nowy poziom (do 100): tempo, szybkość płomienia, liczba bąbelków i ich rozmiar rosną z poziomem
     const MAX_LVL = 100;
+    // Punkty potrzebne na dany poziom rosną (100, 250, 450, 700 ... pkt), więc kolejne poziomy wymagają coraz więcej punktów
+    const lvlStart = (lv) => 25 * (lv - 1) * (lv + 2);
+    const lvlOf = (s) => Math.min(MAX_LVL, Math.max(1, Math.floor((-1 + Math.sqrt(9 + (4 * s) / 25)) / 2 + 1e-9)));
     // Tempo rośnie etapami: co 5 poziomów nowy etap (poziomy 1–5 etap 0, 6–10 etap 1 itd.)
     const stageOf = (lv) => Math.floor((lv - 1) / 5);
     const speed = () => {
@@ -521,7 +524,7 @@
       hudEl('mult').textContent = '×' + mult + ' · ' + (mult >= 10 ? 'MAX' : (streak % 4) + '/4');
       hudEl('level').textContent = level >= MAX_LVL ? 'MAX' : level;
       hudEl('best').textContent = fmtHud(Math.max(best, score));
-      hudBar.style.setProperty('width', (level >= MAX_LVL ? 100 : score % 100) + '%');
+      hudBar.style.setProperty('width', (level >= MAX_LVL ? 100 : Math.max(0, Math.min(100, (score - lvlStart(level)) / (lvlStart(level + 1) - lvlStart(level)) * 100))).toFixed(1) + '%');
       hudCombo.classList.toggle('hot', streak >= 4);
       hudShield.hidden = !shield;
       hud.className = 'pop-hud live';
@@ -889,7 +892,7 @@
       }
       const prevLevel = level;
       maxStreak = Math.max(maxStreak, streak);
-      level = Math.min(MAX_LVL, 1 + Math.floor(score / 100));
+      level = lvlOf(score);
       maxLevel = Math.max(maxLevel, level);
       setLvlFx();
       plus.textContent = '+' + fmtHud(gain) + (multOf(streak - 1) > 1 ? ' ×' + multOf(streak - 1) : '');
