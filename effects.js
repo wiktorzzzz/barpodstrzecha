@@ -831,6 +831,24 @@
       setTimeout(() => { flash.remove(); hero.classList.remove('boom'); }, 700);
     };
 
+    // Kruszenie lodu przy trafieniu podczas zamrożenia: pęknięcia + odłamki
+    const iceShatter = (pop) => {
+      const crack = document.createElement('span');
+      crack.className = 'ice-crack';
+      pop.appendChild(crack);
+      const n = slowK > 1 ? 9 : 14;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+        const dist = 50 + Math.random() * 70;
+        const s = document.createElement('span');
+        s.className = 'ice-shard';
+        s.style.setProperty('--dx', (Math.cos(a) * dist).toFixed(0) + 'px');
+        s.style.setProperty('--dy', (Math.sin(a) * dist).toFixed(0) + 'px');
+        s.style.setProperty('--rot', (Math.random() * 540 - 270).toFixed(0) + 'deg');
+        s.style.setProperty('--sz', (16 + Math.random() * 22).toFixed(0) + 'px');
+        pop.appendChild(s);
+      }
+    };
     wrap.addEventListener('contextmenu', (e) => e.preventDefault());
     wrap.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -851,6 +869,7 @@
         }
       }
       const { pop, plus } = burst(b);
+      if (playing && wrap.classList.contains('freeze')) iceShatter(pop);
       const kind = playing ? b.dataset.kind : '';
       if (!playing) {
         playing = true;
