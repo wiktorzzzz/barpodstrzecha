@@ -1095,3 +1095,6 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 .res-close:hover { background: rgba(255, 255, 255, 0.1); }
 .res-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .res-close[hidden] { display: none; }
+@keyframes againPulse { 0%, 100% { transform: scale(1); box-shadow: 0 6px 18px rgba(240, 169, 58, 0.35); } 50% { transform: scale(1.05); box-shadow: 0 8px 26px rgba(240, 169, 58, 0.6); } }
+.res-again:not([hidden]) { animation: againPulse 1.8s ease-in-out infinite; }
+.res-again:hover { animation-play-state: paused; }
