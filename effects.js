@@ -295,7 +295,14 @@
     };
     // Płonący bąbelek topi lód na swoim torze lotu: w zamrożonym ekranie zostaje wytopiona ścieżka
     let trail = [], trailRaf = 0;
-    const clearTrail = () => { trail = []; wrap.style.removeProperty('--melt'); };
+    let holes = [];
+    const applyMelt = () => {
+      const g = (p, r) => 'radial-gradient(circle ' + r + 'px at ' + p[0].toFixed(0) + 'px ' + p[1].toFixed(0) + 'px, transparent 0 62%, #000 100%)';
+      const all = trail.map((p) => g(p, 46)).concat(holes.map((h) => g(h, h[2])));
+      if (all.length) wrap.style.setProperty('--melt', all.join(','));
+      else wrap.style.removeProperty('--melt');
+    };
+    const clearTrail = () => { trail = []; holes = []; wrap.style.removeProperty('--melt'); };
     const trailStep = () => {
       trailRaf = 0;
       if (!wrap.classList.contains('freeze')) { clearTrail(); return; }
@@ -306,7 +313,7 @@
         if (!last || Math.hypot(x - last[0], y - last[1]) > 22) {
           trail.push([x, y]);
           if (trail.length > 36) trail.shift();
-          wrap.style.setProperty('--melt', trail.map((p) => 'radial-gradient(circle 46px at ' + p[0].toFixed(0) + 'px ' + p[1].toFixed(0) + 'px, transparent 0 62%, #000 100%)').join(','));
+          applyMelt();
         }
       }
       trailRaf = requestAnimationFrame(trailStep);
@@ -864,6 +871,12 @@
       const crack = document.createElement('span');
       crack.className = 'ice-crack';
       pop.appendChild(crack);
+      // Po rozbiciu bąbelka w lodzie zostaje dziura (kilka nachodzących kół daje nierówny brzeg)
+      const hx = parseFloat(pop.style.left), hy = parseFloat(pop.style.top);
+      holes.push([hx, hy, 38 + Math.random() * 12]);
+      for (let k = 0; k < 3; k++) holes.push([hx + (Math.random() - 0.5) * 44, hy + (Math.random() - 0.5) * 44, 18 + Math.random() * 14]);
+      if (holes.length > 60) holes.splice(0, holes.length - 60);
+      applyMelt();
       const n = slowK > 1 ? 9 : 14;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
