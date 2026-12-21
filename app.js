@@ -36,6 +36,7 @@ const menuData = [
   { cat: "Napoje zimne", name: "Fanta (butelka)", desc: "Schłodzony napój gazowany w butelce", portion: "500 ml", price: "10,00 zł", img: "fanta.jpg" },
   { cat: "Napoje zimne", name: "Red Bull", desc: "Napój energetyczny w puszce", portion: "330 ml", price: "12,00 zł", img: "redbull.jpg" },
   { cat: "Napoje zimne", name: "Woda mineralna", desc: "Woda niegazowana lub gazowana", price: "6,00 zł", img: "woda.jpg" },
+  { cat: "Napoje zimne", name: "Sok pomidorowy", desc: "Schłodzony sok pomidorowy", portion: "330 ml", price: "6,00 zł", img: "sok.jpg" },
   { cat: "Napoje zimne", name: "Sok Tarczyn", desc: "Jabłko, pomarańcza, czarna porzeczka", price: "6,00 zł", img: "sok.jpg" },
   { cat: "Napoje zimne", name: "Tymbark", desc: "Jabłko–mięta, jabłko–wiśnia", price: "6,00 zł", img: "tymbark.jpg" },
   { cat: "Alkohole mocne", name: "Chivas Regal 12", desc: "Whisky szkocka", portion: "40 ml", price: "15,00 zł", img: "alkohole.jpg" },
