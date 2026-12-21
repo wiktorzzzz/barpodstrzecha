@@ -473,6 +473,28 @@
     let vibOn = true;
     try { vibOn = localStorage.getItem('bpsVib') !== '0'; } catch (err) { /* brak dostępu do pamięci */ }
     const vib = (p) => { if (vibOn && navigator.vibrate) navigator.vibrate(p); };
+    const restartFx = (r) => {
+      const fx = document.createElement('div');
+      fx.className = 'restart-fx';
+      fx.setAttribute('aria-hidden', 'true');
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const cols = ['#ffd24a', '#f5b700', '#fff3c4', '#ffffff', '#e8a317'];
+      for (let i = 0; i < 28; i++) {
+        const p = document.createElement('i');
+        const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 150;
+        const s = 6 + Math.random() * 10;
+        p.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;width:' + s + 'px;height:' + s + 'px;background:' + cols[i % cols.length] +
+          ';--dx:' + Math.cos(a) * d + 'px;--dy:' + (Math.sin(a) * d - 40) + 'px;animation-delay:' + Math.random() * 60 + 'ms' +
+          (i % 3 === 0 ? ';border-radius:50%' : '');
+        fx.appendChild(p);
+      }
+      document.body.appendChild(fx);
+      setTimeout(() => fx.remove(), 1100);
+      if (!reduce) {
+        document.documentElement.classList.add('restart-shake');
+        setTimeout(() => document.documentElement.classList.remove('restart-shake'), 400);
+      }
+    };
     let actx = null;
     const tone = (freq, dur, type, vol, delay, slide) => {
       if (muted || !actx) return;
@@ -716,6 +738,7 @@
         document.documentElement.classList.remove('game-show');
       });
       again.addEventListener('click', () => {
+        restartFx(again.getBoundingClientRect());
         clearTimeout(hideT);
         result.className = 'pop-result';
         document.documentElement.classList.remove('game-show');

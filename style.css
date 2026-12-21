@@ -1226,3 +1226,13 @@ html.game-lock .pause-btn { display: grid; }
 
 .menu-group { grid-column: 1 / -1; margin: var(--space-3) 0 0; padding-bottom: 0.4rem; font-size: clamp(1.05rem, 2.5vw, 1.3rem); color: var(--accent-green); border-bottom: 2px solid var(--accent-gold); }
 .menu-group:first-child { margin-top: 0; }
+
+/* Efekt restartu gry */
+.restart-fx { position: fixed; inset: 0; z-index: 9999; pointer-events: none; overflow: hidden; }
+.restart-fx::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 60%, rgba(255,210,74,.55), rgba(255,210,74,0) 70%); animation: restartFlash .45s ease-out forwards; }
+.restart-fx i { position: absolute; display: block; opacity: 0; animation: restartPop .9s cubic-bezier(.2,.7,.3,1) forwards; }
+@keyframes restartFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes restartPop { 0% { opacity: 1; transform: translate(0,0) scale(.4); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 60px)) rotate(240deg) scale(1); } }
+html.restart-shake body { animation: restartShake .4s ease-in-out; }
+@keyframes restartShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-4px,2px); } 40% { transform: translate(4px,-2px); } 60% { transform: translate(-3px,-1px); } 80% { transform: translate(2px,2px); } }
+@media (prefers-reduced-motion: reduce) { .restart-fx::before { animation-duration: .01s; } .restart-fx i { display: none; } }
