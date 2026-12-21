@@ -1065,3 +1065,19 @@ html.game-lock .diff-sel { display: flex; opacity: 1; }
 .diff-sel button:not(.on) { display: none; }
 
 .diff-sel, html.game-lock .diff-sel { display: none !important; }
+
+/* Ekran zamrożenia: lodowa poświata i napis na czas działania niebieskiego bąbelka */
+.bubbles.freeze::after {
+  content: "❄ ZAMROŻONE ❄";
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  display: grid; place-items: start center; padding-top: 3%;
+  font-weight: 800; font-size: clamp(1.1rem, 4vw, 2rem); line-height: 1; letter-spacing: 0.12em; color: #eaf8ff;
+  text-shadow: 0 0 12px #5cc8ff, 0 0 28px #2d9bff;
+  background:
+    radial-gradient(ellipse at center, rgba(150, 215, 255, 0.12) 30%, rgba(90, 180, 255, 0.45) 100%),
+    rgba(120, 200, 255, 0.14);
+  box-shadow: inset 0 0 60px 16px rgba(140, 215, 255, 0.75), inset 0 0 0 3px rgba(220, 245, 255, 0.85);
+  backdrop-filter: saturate(0.8) brightness(1.05);
+  animation: freezeIn 0.25s ease-out;
+}
+@keyframes freezeIn { from { opacity: 0; } to { opacity: 1; } }
