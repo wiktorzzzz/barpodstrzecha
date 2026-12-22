@@ -1236,3 +1236,15 @@ html.game-lock .pause-btn { display: grid; }
 html.restart-shake body { animation: restartShake .4s ease-in-out; }
 @keyframes restartShake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-4px,2px); } 40% { transform: translate(4px,-2px); } 60% { transform: translate(-3px,-1px); } 80% { transform: translate(2px,2px); } }
 @media (prefers-reduced-motion: reduce) { .restart-fx::before { animation-duration: .01s; } .restart-fx i { display: none; } }
+/* Bomba: zapalnik – kolor pulsuje od czerwieni do zwykłego bąbelka */
+@property --bm1 { syntax: '<color>'; inherits: false; initial-value: rgba(255, 190, 190, 0.8); }
+@property --bm2 { syntax: '<color>'; inherits: false; initial-value: rgba(200, 30, 30, 0.7); }
+@property --bm3 { syntax: '<color>'; inherits: false; initial-value: rgba(255, 90, 90, 0.95); }
+.bubbles.playing .bubble.b-bomb {
+  background: radial-gradient(circle at 30% 30%, var(--bm1), var(--bm2) 70%);
+  border-color: var(--bm3);
+}
+@keyframes bombPulse {
+  0%, 100% { scale: 1; --bm1: rgba(255, 190, 190, 0.9); --bm2: rgba(210, 20, 20, 0.85); --bm3: rgba(255, 70, 70, 1); box-shadow: 0 0 14px 5px rgba(255, 50, 40, 0.9); }
+  50% { scale: 1.18; --bm1: rgba(255, 255, 255, 0.55); --bm2: rgba(255, 255, 255, 0.12); --bm3: rgba(255, 255, 255, 0.6); box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.35); }
+}
