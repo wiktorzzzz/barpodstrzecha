@@ -1245,6 +1245,6 @@ html.restart-shake body { animation: restartShake .4s ease-in-out; }
   border-color: var(--bm3);
 }
 @keyframes bombPulse {
-  0%, 100% { scale: 1; --bm1: rgba(255, 190, 190, 0.9); --bm2: rgba(210, 20, 20, 0.85); --bm3: rgba(255, 70, 70, 1); box-shadow: 0 0 14px 5px rgba(255, 50, 40, 0.9); }
-  50% { scale: 1.18; --bm1: rgba(255, 255, 255, 0.55); --bm2: rgba(255, 255, 255, 0.12); --bm3: rgba(255, 255, 255, 0.6); box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.35); }
+  0%, 100% { --bm1: rgba(255, 190, 190, 0.9); --bm2: rgba(210, 20, 20, 0.85); --bm3: rgba(255, 70, 70, 1); box-shadow: 0 0 14px 5px rgba(255, 50, 40, 0.9); }
+  50% { --bm1: rgba(255, 255, 255, 0.55); --bm2: rgba(255, 255, 255, 0.12); --bm3: rgba(255, 255, 255, 0.6); box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.35); }
 }
