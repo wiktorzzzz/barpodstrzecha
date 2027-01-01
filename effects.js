@@ -584,8 +584,8 @@
     rankEl.className = 'pop-pause pop-rank';
     rankEl.hidden = true;
     rankEl.setAttribute('role', 'dialog');
-    rankEl.setAttribute('aria-label', 'Ranking TOP 30');
-    rankEl.innerHTML = '<div class="pp-box rk-box"><div class="pp-title">Ranking TOP 30</div><ol class="rk-list"></ol><button type="button" class="rk-close">Zamknij</button></div>';
+    rankEl.setAttribute('aria-label', 'Ranking');
+    rankEl.innerHTML = '<div class="pp-box rk-box"><div class="pp-title">Ranking</div><ol class="rk-list"></ol><button type="button" class="rk-close">Zamknij</button></div>';
     hero.appendChild(rankEl);
     const closeRank = () => { rankEl.hidden = true; };
     rankEl.querySelector('.rk-close').addEventListener('click', closeRank);
@@ -737,7 +737,7 @@
         '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
         (needName ? '<form class="res-name" autocomplete="off"><label>' + (record ? 'Nowy rekord!' : 'TOP 30!') + ' Podaj ksywę, aby zapisać wynik</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz wynik</button><small class="res-err"></small></form>' : '') +
         '<div class="res-top"></div>' +
-        '<button type="button" class="res-rank"' + (needName ? ' hidden' : '') + '>TOP 30</button>' +
+        '<button type="button" class="res-rank"' + (needName ? ' hidden' : '') + '>Ranking</button>' +
         '<button type="button" class="res-again"' + (needName ? ' hidden' : '') + '>Jeszcze raz</button>' +
         '<button type="button" class="res-close"' + (needName ? ' hidden' : '') + '>Zamknij</button>';
       renderTop();
