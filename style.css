@@ -1263,3 +1263,16 @@ html.restart-shake body { animation: restartShake .4s ease-in-out; }
 .res-top .res-more[open] summary::after { font-size: .8rem; }
 .res-top .res-more > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .6rem; }
 .res-top .rk6, .res-top .rk7, .res-top .rk8, .res-top .rk9, .res-top .rk10 { color: #cdbfb0; }
+/* TOP 3 na karcie + okno rankingu TOP 30 */
+.res-rank { pointer-events: auto; cursor: pointer; margin-top: 0.7rem; min-height: 44px; padding: 0.5rem 1.4rem; border-radius: 999px; border: 1px solid rgba(246, 196, 83, 0.6); background: transparent; color: #ffd45e; font: 700 0.9rem/1 inherit; font-family: inherit; }
+.res-rank[hidden] { display: none; }
+.res-rank:focus-visible, .rk-close:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.pop-rank { z-index: 14; }
+.rk-box { width: min(380px, 100%); max-height: 86%; grid-template-rows: auto minmax(0, 1fr) auto; }
+.rk-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; text-align: left; }
+.rkl { display: grid; grid-template-columns: 2.2rem 1fr auto; gap: 0.4rem; align-items: center; padding: 0.35rem 0.3rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.85rem; color: #cdbfb0; }
+.rkl em { font-style: normal; font-weight: 700; color: #fff1c2; font-variant-numeric: tabular-nums; }
+.rkm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rkl1 { color: #ffd45e; font-weight: 800; } .rkl2 { color: #d5dbe3; } .rkl3 { color: #d9935a; }
+.pop-rank { position: fixed; z-index: 1200; }
+.rk-box { max-height: 86vh; max-height: 86dvh; }
