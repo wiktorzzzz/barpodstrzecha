@@ -1276,3 +1276,7 @@ html.restart-shake body { animation: restartShake .4s ease-in-out; }
 .rkl1 { color: #ffd45e; font-weight: 800; } .rkl2 { color: #d5dbe3; } .rkl3 { color: #d9935a; }
 .pop-rank { position: fixed; z-index: 1200; }
 .rk-box { max-height: 86vh; max-height: 86dvh; }
+
+/* Przyciski karty końcowej: jeden pod drugim, ta sama szerokość */
+.pop-result .res-rank, .pop-result .res-again, .pop-result .res-close { display: block; width: min(100%, 15rem); margin: 0.55rem auto 0; box-sizing: border-box; text-align: center; }
+.pop-result .res-rank[hidden], .pop-result .res-again[hidden], .pop-result .res-close[hidden] { display: none; }
