@@ -1252,3 +1252,14 @@ html.restart-shake body { animation: restartShake .4s ease-in-out; }
 .g-rating { display: inline-flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .4rem; min-height: 44px; padding: .4rem .9rem; margin-bottom: .75rem; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: inherit; text-decoration: none; font-size: .95rem; }
 .g-rating:hover, .g-rating:focus-visible { border-color: #f5b700; }
 .g-stars { color: #f5b700; letter-spacing: 1px; }
+/* TOP 5 + rozwijane TOP 10 */
+.res-top .res-more { flex-basis: 100%; pointer-events: auto; }
+.res-top .res-more summary { cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; color: #ffd45e; font-weight: 700; font-size: .8rem; list-style: none; }
+.res-top .res-more summary::-webkit-details-marker { display: none; }
+.res-top .res-more summary::after { content: "▾"; margin-left: .4rem; transition: transform .2s; }
+.res-top .res-more[open] summary::after { transform: rotate(180deg); }
+.res-top .res-more[open] summary { font-size: 0; }
+.res-top .res-more[open] summary::before { content: "Zwiń"; font-size: .8rem; }
+.res-top .res-more[open] summary::after { font-size: .8rem; }
+.res-top .res-more > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem .6rem; }
+.res-top .rk6, .res-top .rk7, .res-top .rk8, .res-top .rk9, .res-top .rk10 { color: #cdbfb0; }
