@@ -561,11 +561,11 @@
         // Wynik zdobyty wcześniej na tym urządzeniu, a nieujęty we wspólnej tablicy (np. powyżej dawnego limitu), trafia do niej teraz
         let own = mine;
         try { own = Math.max(mine, parseInt(localStorage.getItem(rk('bpsBest')), 10) || 0); } catch (err) { /* brak dostępu do pamięci */ }
-        if (own > 0 && !top.some((e) => e.s === own) && (top.length < 3 || own > top[top.length - 1].s) && !playing && !pendingSave) {
+        if (own > 0 && !top.some((e) => e.s === own) && (top.length < 10 || own > top[top.length - 1].s) && !playing && !pendingSave) {
           let nick = getName();
           if (!nick) {
-            // Wynik zdobyty bez sieci trafia do TOP 3 dopiero z ksywą
-            nick = (window.prompt('Twój wynik ' + own + ' pkt załapał się do TOP 3! Podaj ksywę, aby go zapisać:') || '').replace(/\s+/g, ' ').trim().slice(0, 16);
+            // Wynik zdobyty bez sieci trafia do TOP 10 dopiero z ksywą
+            nick = (window.prompt('Twój wynik ' + own + ' pkt załapał się do TOP 10! Podaj ksywę, aby go zapisać:') || '').replace(/\s+/g, ' ').trim().slice(0, 16);
             if (nick.length >= 2) { try { localStorage.setItem('bpsName', nick); } catch (err) { /* brak dostępu do pamięci */ } } else nick = '';
           }
           if (nick) sendRecord(own, nick);
@@ -582,7 +582,12 @@
       .catch(() => { /* ignoruj */ }); };
     const renderTop = () => {
       const el = result.querySelector('.res-top');
-      if (el && top.length) el.innerHTML = '<b>TOP 3</b>' + top.slice(0, 3).map((v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + fmt(v.s) + '</em></span>').join('');
+      if (el && top.length) {
+        const row = (v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + fmt(v.s) + '</em></span>';
+        const more = top.slice(5, 10);
+        el.innerHTML = '<b>TOP 5</b>' + top.slice(0, 5).map(row).join('') +
+          (more.length ? '<details class="res-more"><summary>Pokaż TOP 10</summary><div>' + more.map((v, i) => row(v, i + 5)).join('') + '</div></details>' : '');
+      }
     };
     const svg = (p) => '<svg class="hud-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
     const ICON = {
@@ -702,7 +707,7 @@
         mine = score;
         try { localStorage.setItem(rk('bpsMine'), String(mine)); } catch (err) { /* brak dostępu do pamięci */ }
       }
-      const inTop = score > 0 && (top.length < 3 || score > top[top.length - 1].s);
+      const inTop = score > 0 && (top.length < 10 || score > top[top.length - 1].s);
       const needName = inTop && globalOk;
       if (score > 0 && !needName && inTop) sendRecord(score, getName());
       const finalScore = score;
@@ -722,7 +727,7 @@
         '<div class="res-mine">Twój najlepszy: <b>' + fmt(mine) + '</b>' + (isMine && !record ? ' · nowy!' : '') + '</div>' +
         (newAch.length ? '<div class="res-ach">🏆 Nowe: ' + newAch.join(', ') + '</div>' : '') +
         '<div class="res-mine">Osiągnięcia: <b>' + achDone.length + '/' + Object.keys(ACH).length + '</b></div>' +
-        (needName ? '<form class="res-name" autocomplete="off"><label>' + (record ? 'Nowy rekord!' : 'TOP 3!') + ' Podaj ksywę, aby zapisać wynik</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz wynik</button><small class="res-err"></small></form>' : '') +
+        (needName ? '<form class="res-name" autocomplete="off"><label>' + (record ? 'Nowy rekord!' : 'TOP 10!') + ' Podaj ksywę, aby zapisać wynik</label><input name="nick" maxlength="16" minlength="2" required placeholder="Twoja ksywa" value="' + esc(getName()) + '"><button type="submit">Zapisz wynik</button><small class="res-err"></small></form>' : '') +
         '<div class="res-top"></div>' +
         '<button type="button" class="res-again"' + (needName ? ' hidden' : '') + '>Jeszcze raz</button>' +
         '<button type="button" class="res-close"' + (needName ? ' hidden' : '') + '>Zamknij</button>';
