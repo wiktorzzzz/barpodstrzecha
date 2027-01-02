@@ -11,13 +11,12 @@ const json = (data, status = 200) =>
   });
 
 // Lista najlepszych wyników: {s: wynik, n: nick}; migracja ze starych list liczb i klucza "best"
-const MODES = ['easy', 'normal', 'hard'];
-const modeOf = () => 'normal'; // jedna wspólna tablica rekordów dla wszystkich trybów
-const topKey = (mode) => (mode === 'normal' ? 'top' : 'top:' + mode);
+const gameOf = (g) => (g === 'kufle' ? 'kufle' : 'bubbles');
+const topKey = (game) => (game === 'kufle' ? 'top:kufle' : 'top');
 
-const readTop = async (env, mode) => {
+const readTop = async (env, game) => {
   try {
-    const top = JSON.parse(await env.RECORDS.get(topKey(mode)));
+    const top = JSON.parse(await env.RECORDS.get(topKey(game)));
     if (Array.isArray(top)) {
       return top
         .map((e) => (Number.isInteger(e) ? { s: e, n: '' } : e))
@@ -26,7 +25,7 @@ const readTop = async (env, mode) => {
         .slice(0, TOP_N);
     }
   } catch (err) { /* brak listy */ }
-  const best = mode === 'normal' ? parseInt(await env.RECORDS.get('best'), 10) || 0 : 0;
+  const best = game === 'bubbles' ? parseInt(await env.RECORDS.get('best'), 10) || 0 : 0;
   return best > 0 ? [{ s: best, n: '' }] : [];
 };
 
@@ -36,35 +35,35 @@ export default {
     if (url.pathname !== '/api/record') return env.ASSETS.fetch(request);
 
     if (request.method === 'GET') {
-      const mode = modeOf(url.searchParams.get('mode'));
-      const top = await readTop(env, mode);
-      return json({ best: top[0] ? top[0].s : 0, top, mode });
+      const game = gameOf(url.searchParams.get('game'));
+      const top = await readTop(env, game);
+      return json({ best: top[0] ? top[0].s : 0, top, mode: 'normal', game });
     }
 
     if (request.method === 'POST') {
       const origin = request.headers.get('Origin');
       if (origin && origin !== url.origin) return json({ error: 'forbidden' }, 403);
-      let score, name, rawMode;
+      let score, name, rawGame;
       try {
-        ({ score, name, mode: rawMode } = await request.json());
+        ({ score, name, game: rawGame } = await request.json());
       } catch (err) {
         return json({ error: 'bad request' }, 400);
       }
       // Liczby ponad 2^53-1 tracą w JSON precyzję, więc takich wartości serwer nie przyjmuje
       if (!Number.isSafeInteger(score) || score < 1 || score > MAX_SCORE) return json({ error: 'bad score' }, 400);
       const nick = cleanName(name);
-      const mode = modeOf(rawMode);
-      const top = await readTop(env, mode);
+      const game = gameOf(rawGame);
+      const top = await readTop(env, game);
       const record = score > (top[0] ? top[0].s : 0);
       if (top.length < TOP_N || score > top[top.length - 1].s) {
         if (nick.length < 2) return json({ error: 'name required' }, 400);
         top.push({ s: score, n: nick });
         top.sort((a, b) => b.s - a.s);
         top.length = Math.min(top.length, TOP_N);
-        await env.RECORDS.put(topKey(mode), JSON.stringify(top));
-        if (mode === 'normal') await env.RECORDS.put('best', String(top[0].s));
+        await env.RECORDS.put(topKey(game), JSON.stringify(top));
+        if (game === 'bubbles') await env.RECORDS.put('best', String(top[0].s));
       }
-      return json({ best: top[0] ? top[0].s : 0, top, record, mode });
+      return json({ best: top[0] ? top[0].s : 0, top, record, mode: 'normal', game });
     }
 
     return json({ error: 'method not allowed' }, 405);
