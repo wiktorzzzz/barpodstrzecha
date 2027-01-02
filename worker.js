@@ -15,14 +15,31 @@ const gameOf = (g) => (g === 'kufle' ? 'kufle' : 'bubbles');
 const topKey = (game) => (game === 'kufle' ? 'top:kufle' : 'top'); // osobny ranking i rekord dla kazdej gry
 //ólny ranking i rekord dla wszystkich gier
 
+const nickKey = (n) => n.toLocaleLowerCase('pl');
+
+// Jeden wpis na gracza (po ksywie, bez względu na wielkość liter): zostaje jego najwyższy wynik; wpisy bez ksywy zostają bez zmian
+const uniqueBest = (list) => {
+  const seen = new Set();
+  return list
+    .slice()
+    .sort((a, b) => b.s - a.s)
+    .filter((e) => {
+      const k = nickKey(e.n);
+      if (!k) return true;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+};
+
 const readTop = async (env, game) => {
   try {
     const top = JSON.parse(await env.RECORDS.get(topKey(game)));
     if (Array.isArray(top)) {
-      return top
+      return uniqueBest(top
         .map((e) => (Number.isInteger(e) ? { s: e, n: '' } : e))
         .filter((e) => e && Number.isInteger(e.s))
-        .map((e) => ({ s: e.s, n: typeof e.n === 'string' ? e.n : '' }))
+        .map((e) => ({ s: e.s, n: typeof e.n === 'string' ? e.n : '' })))
         .slice(0, TOP_N);
     }
   } catch (err) { /* brak listy */ }
@@ -54,17 +71,18 @@ export default {
       if (!Number.isSafeInteger(score) || score < 1 || score > MAX_SCORE) return json({ error: 'bad score' }, 400);
       const nick = cleanName(name);
       const game = gameOf(rawGame);
-      const top = await readTop(env, game);
+      let top = await readTop(env, game);
       const record = score > (top[0] ? top[0].s : 0);
-      if (top.length < TOP_N || score > top[top.length - 1].s) {
+      const own = nick ? top.find((e) => nickKey(e.n) === nickKey(nick)) : null;
+      // Gracz z wpisem w rankingu wchodzi ponownie tylko z lepszym wynikiem i wtedy zastępuje stary wpis
+      const qualifies = own ? score > own.s : top.length < TOP_N || score > top[top.length - 1].s;
+      if (qualifies) {
         if (nick.length < 2) return json({ error: 'name required' }, 400);
-        top.push({ s: score, n: nick });
-        top.sort((a, b) => b.s - a.s);
-        top.length = Math.min(top.length, TOP_N);
+        top = uniqueBest([...top, { s: score, n: nick }]).slice(0, TOP_N);
         await env.RECORDS.put(topKey(game), JSON.stringify(top));
         if (game === 'bubbles') await env.RECORDS.put('best', String(top[0].s));
       }
-      return json({ best: top[0] ? top[0].s : 0, top, record, mode: 'normal', game });
+      return json({ best: top[0] ? top[0].s : 0, top, record, saved: qualifies, mode: 'normal', game });
     }
 
     return json({ error: 'method not allowed' }, 405);

@@ -550,6 +550,8 @@
     let pendingSave = false;
     const normTop = (a) => a.map((e) => (typeof e === 'number' ? { s: e, n: '' } : e)).filter((e) => e && typeof e.s === 'number');
     const getName = () => { try { return (localStorage.getItem('bpsName') || '').trim(); } catch (err) { return ''; } };
+    // Ranking ma jeden wpis na gracza: wynik nie wchodzi, jeśli ta ksywa ma już taki sam lub lepszy
+    const hasBetter = (nick, value) => { const k = nick.toLocaleLowerCase('pl'); return !!k && top.some((e) => e.n && e.n.toLocaleLowerCase('pl') === k && e.s >= value); };
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const loadRecord = () => fetch('/api/record', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
@@ -561,7 +563,7 @@
         // Wynik zdobyty wcześniej na tym urządzeniu, a nieujęty we wspólnej tablicy (np. powyżej dawnego limitu), trafia do niej teraz
         let own = mine;
         try { own = Math.max(mine, parseInt(localStorage.getItem(rk('bpsBest')), 10) || 0); } catch (err) { /* brak dostępu do pamięci */ }
-        if (own > 0 && !top.some((e) => e.s === own) && (top.length < 30 || own > top[top.length - 1].s) && !playing && !pendingSave) {
+        if (own > 0 && !top.some((e) => e.s === own) && !hasBetter(getName(), own) && (top.length < 30 || own > top[top.length - 1].s) && !playing && !pendingSave) {
           let nick = getName();
           if (!nick) {
             // Wynik zdobyty bez sieci trafia do TOP 30 dopiero z ksywą
@@ -716,7 +718,7 @@
         mine = score;
         try { localStorage.setItem(rk('bpsMine'), String(mine)); } catch (err) { /* brak dostępu do pamięci */ }
       }
-      const inTop = score > 0 && (top.length < 30 || score > top[top.length - 1].s);
+      const inTop = score > 0 && (top.length < 30 || score > top[top.length - 1].s) && !hasBetter(getName(), score);
       const needName = inTop && globalOk;
       if (score > 0 && !needName && inTop) sendRecord(score, getName());
       const finalScore = score;
@@ -778,7 +780,9 @@
           sendRecord(finalScore, nick).then((d) => {
             if (!d) { form.querySelector('button').disabled = false; err.textContent = 'Nie udało się zapisać, spróbuj ponownie'; return; }
             try { localStorage.setItem('bpsName', nick); } catch (e2) { /* brak dostępu do pamięci */ }
-            form.innerHTML = '<div class="res-saved">✔ Zapisano jako <b>' + esc(nick) + '</b></div>';
+            form.innerHTML = d.saved === false
+              ? '<div class="res-saved"><b>' + esc(nick) + '</b> ma już w rankingu lepszy wynik</div>'
+              : '<div class="res-saved">✔ Zapisano jako <b>' + esc(nick) + '</b></div>';
             pendingSave = false;
             document.documentElement.classList.remove('game-lock');
             again.hidden = false;
