@@ -34,8 +34,16 @@
     g5: '5 złotych piw w jednej grze',
     l5: 'Poziom 5',
     s5k: '5 000 punktów',
-    pu4: 'Wszystkie bonusy w jednej grze'
+    pu4: 'Wszystkie bonusy w jednej grze',
+    boss: 'Pokonany boss'
   };
+  const MS = [[1000, 'Stały bywalec'], [5000, 'Mistrz kufla'], [10000, 'Legenda baru']];
+  const EVT = {
+    happy: { n: 'Happy hour ×3', s: 10, m: 'Happy hour! Punkty ×3' },
+    gold: { n: 'Deszcz złota', s: 8, m: 'Deszcz złota!' },
+    storm: { n: 'Burza', s: 8, m: 'Burza! Uważaj na wiatr' }
+  };
+  const BOSS_S = 15;
 
   let top = [];
   let best = parseInt(LS('bpsKufleBest'), 10) || 0;
@@ -216,6 +224,7 @@
   let x = 0, tx = 0, items = [], fx = [], parts = [];
   let score = 0, lives = 3, combo = 0, t = 0, spawnT = 0, level = 1, noLose = 0, golds = 0, shake = 0;
   let puEnd = {}, puUsed = new Set(), newAch = [];
+  let boss = null, ev = null, evNext = 30, msDone = new Set(), lvTxt = '';
   let mode = MODES.normal;
   let state = 'off'; // off | ready | run | pause | over
   let raf = 0, last = 0, puTxt = '';
@@ -310,6 +319,7 @@
     items = []; fx = []; parts = [];
     score = 0; lives = mode.lives; combo = 0; t = 0; spawnT = 0.6; level = 1; noLose = 0; golds = 0; shake = 0;
     puEnd = {}; puUsed = new Set(); newAch = []; puTxt = '';
+    boss = null; ev = null; evNext = 25 + Math.random() * 15; msDone = new Set(); lvTxt = '';
     hudPu.hidden = true;
     x = tx = W / 2;
     keys.clear();
@@ -441,7 +451,11 @@
     else if (r < (acc += puP)) kind = 'pu';
     else if (r < (acc += bombP)) kind = 'bomb';
     else if (r < (acc += emptyP)) kind = 'empty';
-    const base = H * 0.3 * Math.min(2.6, 1 + (level - 1) * 0.1) * mode.k;
+    if (boss) {
+      const bp = Math.min(0.45, 0.3 * mode.bomb);
+      kind = r < bp ? 'bomb' : r < bp + 0.32 ? 'empty' : Math.random() < 0.15 ? 'gold' : 'beer';
+    } else if (ev && ev.k === 'gold') kind = r < 0.75 ? 'gold' : 'beer';
+    const base = H * 0.3 * Math.min(2.6, 1 + (level - 1) * 0.1) * mode.k * (boss ? 1.1 : ev && ev.k === 'storm' ? 1.15 : 1);
     const it = {
       x: iw + Math.random() * Math.max(1, W - iw * 2),
       y: -ih,
@@ -450,8 +464,11 @@
       dark: Math.random() < 0.3
     };
     if (kind === 'pu') it.pu = Object.keys(PU)[Math.floor(Math.random() * 4)];
+    if (ev && ev.k === 'storm') it.vx = (Math.random() - 0.5) * W * 0.5;
     items.push(it);
     spawnT = Math.max(0.3, 1.05 - (level - 1) * 0.05) * (0.8 + Math.random() * 0.4);
+    if (boss) spawnT = 0.3 + Math.random() * 0.15;
+    else if (ev && ev.k === 'gold') spawnT = 0.4;
   };
 
   const float = (px, py, text, color) => fx.push({ x: px, y: py, text, color, life: 0.9 });
@@ -476,8 +493,46 @@
     if (lives <= 0) over();
   };
 
+  const confetti = () => {
+    const cols = ['#ffd45e', '#ff7b72', '#7fe3f0', '#5ad17a', '#c77dff', '#fffaf0'];
+    for (let i = 0; i < 70; i++) {
+      parts.push({ x: Math.random() * W, y: -10 - Math.random() * 40, vx: (Math.random() - 0.5) * 140, vy: Math.random() * 120, life: 1.4 + Math.random() * 0.6, c: cols[i % cols.length], r: 3 + Math.random() * 3 });
+    }
+  };
+
+  const startBoss = () => {
+    boss = { end: t + BOSS_S };
+    ev = null;
+    shake = 0.5;
+    sfx.bad();
+    vib([40, 30, 40]);
+    say('BOSS: Wściekły klient! Przetrwaj ' + BOSS_S + ' s');
+  };
+
+  const endBoss = () => {
+    const bonus = Math.round(300 * level * mode.sc);
+    score += bonus;
+    if (lives < mode.lives + 2) lives++;
+    boss = null;
+    evNext = t + 20;
+    grant('boss');
+    confetti();
+    sfx.level();
+    float(W / 2, H * 0.4, '+' + nf.format(bonus), '#ffe27a');
+    say('Boss pokonany! +' + nf.format(bonus) + ' pkt i +♥');
+    paintHud();
+  };
+
+  const startEvent = () => {
+    const ks = Object.keys(EVT);
+    const k = ks[Math.floor(Math.random() * ks.length)];
+    ev = { k, end: t + EVT[k].s };
+    sfx.power();
+    say(EVT[k].m);
+  };
+
   const award = (base, px) => {
-    const g = Math.max(1, Math.round(base * multOf() * mode.sc * (puOn('x2') ? 2 : 1)));
+    const g = Math.max(1, Math.round(base * multOf() * mode.sc * (puOn('x2') ? 2 : 1) * (ev && ev.k === 'happy' ? 3 : 1)));
     score += g;
     const lv = levelOf(score);
     if (lv > level) {
@@ -485,7 +540,17 @@
       sfx.level();
       say('Poziom ' + level);
       float(W / 2, H * 0.4, 'POZIOM ' + level, '#ffd45e');
+      if (level % 5 === 0 && !boss) startBoss();
     }
+    MS.forEach(([v, n]) => {
+      if (score >= v && !msDone.has(v)) {
+        msDone.add(v);
+        confetti();
+        sfx.ach();
+        vib([30, 30, 30]);
+        say('🎉 ' + nf.format(v) + ' pkt – ' + n);
+      }
+    });
     float(px, mugY, '+' + nf.format(g), base >= 50 ? '#ffe27a' : '#fff1c2');
     return g;
   };
@@ -530,6 +595,11 @@
     tx = clampX(tx);
     x += (tx - x) * Math.min(1, dt * 18);
     x = clampX(x);
+    if (boss) {
+      if (t >= boss.end) endBoss();
+    } else if (ev) {
+      if (t >= ev.end) { ev = null; evNext = t + 25 + Math.random() * 15; }
+    } else if (t >= evNext) startEvent();
     spawnT -= dt;
     if (spawnT <= 0) spawn();
     const idt = dt * (puOn('slow') ? 0.55 : 1);
@@ -538,6 +608,10 @@
     for (let i = items.length - 1; i >= 0; i--) {
       const it = items[i];
       it.y += it.vy * idt;
+      if (it.vx) {
+        it.x += it.vx * idt;
+        if (it.x < iw / 2 || it.x > W - iw / 2) { it.vx = -it.vx; it.x = Math.max(iw / 2, Math.min(W - iw / 2, it.x)); }
+      }
       if (mag && (it.kind === 'beer' || it.kind === 'gold' || it.kind === 'pu')) it.x += (x - it.x) * Math.min(1, dt * 2.5);
       const bottom = it.y + ih / 2;
       const topEdge = it.y - ih / 2;
@@ -547,7 +621,7 @@
         if (state !== 'run') return;
       } else if (topEdge > H) {
         items.splice(i, 1);
-        if (it.kind === 'beer') {
+        if (it.kind === 'beer' && !boss) {
           float(it.x, H - 30, 'Uciekło!', '#ff7b72');
           sfx.miss();
           loseLife(false);
@@ -570,7 +644,13 @@
       if (p.life <= 0) parts.splice(i, 1);
     }
     shake = Math.max(0, shake - dt * 2.5);
-    const act = Object.keys(PU).filter(puOn).map((k) => PU[k].n + ' ' + Math.ceil(puEnd[k] - t) + 's').join(' · ');
+    const act = Object.keys(PU).filter(puOn).map((k) => PU[k].n + ' ' + Math.ceil(puEnd[k] - t) + 's').concat(ev ? [EVT[ev.k].n + ' ' + Math.ceil(ev.end - t) + 's'] : []).join(' · ');
+    const lt = boss ? 'BOSS ' + Math.ceil(boss.end - t) + ' s' : 'POZIOM ' + level;
+    if (lt !== lvTxt) {
+      lvTxt = lt;
+      hudLevel.textContent = lt;
+      hudLevel.classList.toggle('kf-boss', !!boss);
+    }
     if (act !== puTxt) {
       puTxt = act;
       hudPu.hidden = !act;
@@ -688,6 +768,13 @@
     ctx.save();
     if (shake > 0) ctx.translate((Math.random() - 0.5) * 14 * shake, (Math.random() - 0.5) * 14 * shake);
     ctx.drawImage(bgCan, 0, 0, W, H);
+    if (boss) {
+      ctx.fillStyle = 'rgba(170,20,20,' + (0.14 + 0.07 * Math.sin(performance.now() / 150)) + ')';
+      ctx.fillRect(0, 0, W, H);
+    } else if (ev) {
+      ctx.fillStyle = ev.k === 'storm' ? 'rgba(40,70,120,.24)' : 'rgba(255,200,60,.11)';
+      ctx.fillRect(0, 0, W, H);
+    }
     items.forEach((it) => {
       if (it.kind === 'bomb') bomb(it.x, it.y, iw * 0.5);
       else if (it.kind === 'pu') puBadge(it.x, it.y, iw * 0.55, it.pu);

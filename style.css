@@ -1340,3 +1340,6 @@ html.rank-open { overflow: hidden; }
 .kf-mode:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (max-width: 480px) { .kf-chip small { display: none; } .kf-toast { top: 6.2rem; } }
 @media (prefers-reduced-motion: reduce) { .kf-toast { transition: none; } }
+.kf-level.kf-boss { background: #c0281e; color: #fff; border-color: #ff9a8a; animation: kfb 0.7s infinite alternate; }
+@keyframes kfb { to { filter: brightness(1.35); } }
+@media (prefers-reduced-motion: reduce) { .kf-level.kf-boss { animation: none; } }
