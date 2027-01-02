@@ -11,9 +11,8 @@ const json = (data, status = 200) =>
   });
 
 // Lista najlepszych wyników: {s: wynik, n: nick}; migracja ze starych list liczb i klucza "best"
-const gameOf = (g) => (g === 'kufle' ? 'kufle' : 'bubbles');
-const topKey = (game) => (game === 'kufle' ? 'top:kufle' : 'top'); // osobny ranking i rekord dla kazdej gry
-//ólny ranking i rekord dla wszystkich gier
+const gameOf = (g) => (g === 'kufle' || g === 'chlop' ? g : 'bubbles');
+const topKey = (game) => (game === 'bubbles' ? 'top' : 'top:' + game); // osobny ranking i rekord dla każdej gry
 
 const nickKey = (n) => n.toLocaleLowerCase('pl');
 

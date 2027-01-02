@@ -1042,8 +1042,8 @@
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
       if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
       // Pierwsze dotknięcie bąbelka (przed startem) pozwala wybrać grę
-      if (!playing && !bubblesPicked && window.bpsKufle) {
-        window.bpsKufle.choose(() => {
+      if (!playing && !bubblesPicked && window.bpsGames) {
+        window.bpsGames.choose(() => {
           bubblesPicked = true;
           b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, clientX: e.clientX, clientY: e.clientY }));
         });

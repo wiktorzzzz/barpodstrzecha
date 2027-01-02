@@ -138,7 +138,7 @@
   }).then((r) => (r.ok ? r.json() : Promise.reject()));
 
   /* ---------- DOM ---------- */
-  let root, canvas, ctx, bgCan, tblCan, hudEl, chipScore, hudScore, hudLives, hudBest, hudLevel, hudMult, multTxt, hudPu, cbarI, hint, card, cardBox, rankEl, pickEl, toast, banner, bTitle, bSub, cntEl, muteBtn;
+  let root, canvas, ctx, bgCan, tblCan, hudEl, chipScore, hudScore, hudLives, hudBest, hudLevel, hudMult, multTxt, hudPu, cbarI, hint, card, cardBox, rankEl, toast, banner, bTitle, bSub, cntEl, muteBtn;
   let toastT = 0, bannerT = 0, cntT = 0;
 
   const say = (text) => {
@@ -1287,36 +1287,5 @@
     input.focus();
   };
 
-  /* ---------- wybór gry po dotknięciu bąbelka ---------- */
-  const choose = (onBubbles) => {
-    if (!pickEl) {
-      pickEl = el('div', 'pop-pause pop-rank');
-      pickEl.hidden = true;
-      pickEl.setAttribute('role', 'dialog');
-      pickEl.setAttribute('aria-label', 'Wybór gry');
-      document.body.appendChild(pickEl);
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pickEl.hidden) hidePick(); });
-      pickEl.addEventListener('click', (e) => { if (e.target === pickEl) hidePick(); });
-    }
-    const box = el('div', 'pp-box');
-    box.appendChild(el('div', 'pp-title', 'Wybierz grę'));
-    const add = (label, fn, primary) => {
-      const b = el('button', primary ? 'pp-go' : '', label);
-      b.type = 'button';
-      b.addEventListener('click', fn);
-      box.appendChild(b);
-      return b;
-    };
-    const first = add('Bąbelki', () => { hidePick(); onBubbles(); }, true);
-    add('Łap kufle', () => { hidePick(); open(); });
-    add('Anuluj', hidePick);
-    pickEl.textContent = '';
-    pickEl.appendChild(box);
-    pickEl.hidden = false;
-    html.classList.add('rank-open');
-    first.focus();
-  };
-  const hidePick = () => { pickEl.hidden = true; html.classList.remove('rank-open'); };
-
-  window.bpsKufle = { choose };
+  window.bpsKufle = { open };
 })();
