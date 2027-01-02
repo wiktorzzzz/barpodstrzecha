@@ -617,7 +617,7 @@
       shake = 1;
       dust();
       sfx.bum();
-      big('BUM!', '', 'boss');
+      big('GLEBA!', '', 'boss');
     }
     if (fallT >= 1.6) over();
   };
