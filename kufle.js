@@ -17,6 +17,8 @@
   const nf = new Intl.NumberFormat('pl-PL');
   const norm = (a) => (Array.isArray(a) ? a.filter((e) => e && Number.isInteger(e.s)).map((e) => ({ s: e.s, n: typeof e.n === 'string' ? e.n : '' })) : []);
   const cleanName = (v) => String(v || '').replace(/[\u0000-\u001f\u007f<>&"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  // Ranking ma jeden wpis na gracza: wynik nie wchodzi, jeśli ta ksywa ma już taki sam lub lepszy
+  const hasBetter = (nick, value) => { const k = String(nick || '').toLocaleLowerCase('pl'); return !!k && top.some((e) => e.n && e.n.toLocaleLowerCase('pl') === k && e.s >= value); };
 
   const MODES = {
     easy: { n: 'Łatwy', lives: 5, k: 0.8, sc: 0.5, bomb: 0.5, empty: 0.8 },
@@ -1238,17 +1240,18 @@
     paintHud();
     showCard('Koniec gry', ['Wynik: ' + nf.format(score) + ' pkt'], [], null, medalOf(score));
     loadTop().then((ok) => {
-      const qualifies = ok && score > 0 && (top.length < 30 || score > top[top.length - 1].s);
+      const qualifies = ok && score > 0 && (top.length < 30 || score > top[top.length - 1].s) && !hasBetter(cleanName(LS('bpsName')), score);
       if (qualifies) nameStep(record);
       else results(record);
     });
   }
 
-  const results = (record) => {
+  const results = (record, dup) => {
     const lines = [
       'Wynik: ' + nf.format(score) + ' pkt · poziom ' + level + ' · ' + mode.n,
       (record ? 'Nowy rekord: ' : 'Twój rekord: ') + nf.format(best) + ' pkt'
     ];
+    if (dup) lines.push('Ta ksywa ma już w rankingu lepszy wynik.');
     if (newAch.length) lines.push('★ Nowe osiągnięcia: ' + newAch.join(', '));
     lines.push('Osiągnięcia: ' + achDone.length + '/' + Object.keys(ACH).length);
     showCard('Koniec gry', lines, [
@@ -1277,7 +1280,7 @@
       ok.disabled = true;
       err.textContent = '';
       postScore(score, nick)
-        .then((d) => { LS('bpsName', nick); top = norm(d.top); results(record); })
+        .then((d) => { LS('bpsName', nick); top = norm(d.top); results(record, d.saved === false); })
         .catch(() => { err.textContent = 'Nie udało się zapisać. Spróbuj ponownie.'; ok.disabled = false; });
     });
     showCard(record ? 'Nowy rekord!' : 'TOP 30!', ['Wynik: ' + nf.format(score) + ' pkt', 'Podaj ksywę, aby zapisać wynik'], [['Pomiń', () => results(record)]], form, medalOf(score));
