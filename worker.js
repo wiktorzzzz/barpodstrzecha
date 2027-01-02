@@ -17,6 +17,9 @@ const topKey = (game) => (game === 'kufle' ? 'top:kufle' : 'top'); // osobny ran
 
 const nickKey = (n) => n.toLocaleLowerCase('pl');
 
+// Ksywy usunięte z rankingu (małymi literami): nie są pokazywane ani zapisywane
+const HIDDEN = new Set(['stanek']);
+
 // Jeden wpis na gracza (po ksywie, bez względu na wielkość liter): zostaje jego najwyższy wynik; wpisy bez ksywy zostają bez zmian
 const uniqueBest = (list) => {
   const seen = new Set();
@@ -25,6 +28,7 @@ const uniqueBest = (list) => {
     .sort((a, b) => b.s - a.s)
     .filter((e) => {
       const k = nickKey(e.n);
+      if (HIDDEN.has(k)) return false;
       if (!k) return true;
       if (seen.has(k)) return false;
       seen.add(k);
@@ -72,10 +76,11 @@ export default {
       const nick = cleanName(name);
       const game = gameOf(rawGame);
       let top = await readTop(env, game);
-      const record = score > (top[0] ? top[0].s : 0);
+      const hidden = HIDDEN.has(nickKey(nick));
+      const record = !hidden && score > (top[0] ? top[0].s : 0);
       const own = nick ? top.find((e) => nickKey(e.n) === nickKey(nick)) : null;
       // Gracz z wpisem w rankingu wchodzi ponownie tylko z lepszym wynikiem i wtedy zastępuje stary wpis
-      const qualifies = own ? score > own.s : top.length < TOP_N || score > top[top.length - 1].s;
+      const qualifies = !hidden && (own ? score > own.s : top.length < TOP_N || score > top[top.length - 1].s);
       if (qualifies) {
         if (nick.length < 2) return json({ error: 'name required' }, 400);
         top = uniqueBest([...top, { s: score, n: nick }]).slice(0, TOP_N);
