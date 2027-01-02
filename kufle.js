@@ -136,7 +136,7 @@
   }).then((r) => (r.ok ? r.json() : Promise.reject()));
 
   /* ---------- DOM ---------- */
-  let root, canvas, ctx, bgCan, tblCan, hudEl, hudScore, hudLives, hudBest, hudLevel, hudMult, hudPu, cbarI, hint, card, cardBox, rankEl, pickEl, toast, banner, bTitle, bSub, cntEl, muteBtn;
+  let root, canvas, ctx, bgCan, tblCan, hudEl, chipScore, hudScore, hudLives, hudBest, hudLevel, hudMult, multTxt, hudPu, cbarI, hint, card, cardBox, rankEl, pickEl, toast, banner, bTitle, bSub, cntEl, muteBtn;
   let toastT = 0, bannerT = 0, cntT = 0;
 
   const say = (text) => {
@@ -169,7 +169,7 @@
     tblCan = document.createElement('canvas');
     hudEl = el('div', 'kf-hud');
     const row = el('div', 'kf-row');
-    const c1 = el('span', 'kf-chip');
+    const c1 = (chipScore = el('span', 'kf-chip'));
     c1.append(el('small', '', 'WYNIK '), (hudScore = el('b', '', '0')));
     hudLives = el('span', 'kf-chip kf-lives');
     const c3 = el('span', 'kf-chip');
@@ -189,6 +189,8 @@
     const sub = el('div', 'kf-sub');
     hudLevel = el('span', 'kf-chip kf-level', 'POZIOM 1');
     hudMult = el('span', 'kf-chip kf-mult');
+    hudMult.innerHTML = '<svg class="kf-fl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span></span>';
+    multTxt = hudMult.lastChild;
     hudMult.hidden = true;
     hudPu = el('span', 'kf-chip kf-pu');
     hudPu.hidden = true;
@@ -196,7 +198,8 @@
     const cbar = el('div', 'kf-cbar');
     cbar.appendChild((cbarI = el('i')));
     hudEl.append(row, sub, cbar);
-    hudScore.addEventListener('animationend', () => hudScore.classList.remove('kf-bump'));
+    chipScore.addEventListener('animationend', () => chipScore.classList.remove('kf-bump'));
+    hudMult.addEventListener('animationend', (e) => { if (e.target === hudMult) hudMult.classList.remove('up'); });
     hudLives.addEventListener('animationend', (e) => { if (e.animationName !== 'kfBeat') hudLives.classList.remove('hurt', 'gain'); });
     toast = el('div', 'kf-toast');
     toast.setAttribute('aria-live', 'polite');
@@ -286,7 +289,7 @@
   let W = 0, H = 0, BW = 0, TW = 0, dpr = 1, mugW = 90, mugH = 76, mugY = 0, iw = 34, ih = 40, tableY = 0, hudH = 90, bossR = 30, bossY = 140;
   let x = 0, tx = 0, items = [], fx = [], parts = [], snow = [];
   let score = 0, lives = 3, combo = 0, t = 0, spawnT = 0, level = 1, noLose = 0, golds = 0, shake = 0, fillV = 0, fr = 0;
-  let shownScore = 0, shownLives = 0, fpsN = 0, fpsS = 0;
+  let shownScore = 0, shownLives = 0, shownMult = 1, fpsN = 0, fpsS = 0;
   let puEnd = {}, puUsed = new Set(), newAch = [];
   let boss = null, ev = null, evNext = 30, msDone = new Set(), lvTxt = '';
   let mode = MODES.normal;
@@ -432,7 +435,7 @@
 
   const paintHud = () => {
     hudScore.textContent = nf.format(score);
-    if (score > shownScore) anim(hudScore, 'kf-bump');
+    if (score > shownScore) anim(chipScore, 'kf-bump');
     shownScore = score;
     hudBest.textContent = nf.format(Math.max(best, score));
     hudLives.textContent = '♥'.repeat(Math.max(0, lives)) + '♡'.repeat(Math.max(0, mode.lives - lives));
@@ -443,7 +446,10 @@
     hudLives.classList.toggle('low', lives === 1);
     const m = multOf();
     hudMult.hidden = combo < 3;
-    hudMult.textContent = 'Seria ' + combo + ' · ×' + m;
+    multTxt.textContent = 'Seria ' + combo + ' · ×' + m;
+    hudMult.classList.toggle('hot', combo >= 5);
+    if (m > shownMult) anim(hudMult, 'up');
+    shownMult = m;
     cbarI.style.width = (m >= 10 ? 100 : (combo % 5) * 20) + '%';
     cbarI.style.backgroundColor = 'hsl(' + Math.round(48 - m * 4.5) + ',95%,55%)';
     hudLevel.textContent = 'POZIOM ' + level;
@@ -453,7 +459,7 @@
     mode = MODES[modeKey];
     items = []; fx = []; parts = [];
     score = 0; lives = mode.lives; combo = 0; t = 0; spawnT = 0.6; level = 1; noLose = 0; golds = 0; shake = 0; fillV = 0; fr = 0;
-    shownScore = 0; shownLives = lives; fpsN = 0; fpsS = 0;
+    shownScore = 0; shownLives = lives; shownMult = 1; fpsN = 0; fpsS = 0;
     puEnd = {}; puUsed = new Set(); newAch = []; puTxt = '';
     boss = null; ev = null; evNext = 25 + Math.random() * 15; msDone = new Set(); lvTxt = '';
     hudPu.hidden = true;
