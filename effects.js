@@ -585,7 +585,7 @@
     rankEl.hidden = true;
     rankEl.setAttribute('role', 'dialog');
     rankEl.setAttribute('aria-label', 'Ranking');
-    rankEl.innerHTML = '<div class="pp-box rk-box"><div class="pp-title">Ranking</div><ol class="rk-list"></ol><button type="button" class="rk-close">Zamknij</button></div>';
+    rankEl.innerHTML = '<div class="pp-box rk-box"><div class="pp-title">Ranking – Bąbelki</div><ol class="rk-list"></ol><button type="button" class="rk-close">Zamknij</button></div>';
     document.body.appendChild(rankEl);
     const closeRank = () => { rankEl.hidden = true; document.documentElement.classList.remove('rank-open'); };
     rankEl.querySelector('.rk-close').addEventListener('click', closeRank);
