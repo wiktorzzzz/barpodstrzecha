@@ -586,10 +586,11 @@
     rankEl.setAttribute('role', 'dialog');
     rankEl.setAttribute('aria-label', 'Ranking');
     rankEl.innerHTML = '<div class="pp-box rk-box"><div class="pp-title">Ranking</div><ol class="rk-list"></ol><button type="button" class="rk-close">Zamknij</button></div>';
-    hero.appendChild(rankEl);
-    const closeRank = () => { rankEl.hidden = true; };
+    document.body.appendChild(rankEl);
+    const closeRank = () => { rankEl.hidden = true; document.documentElement.classList.remove('rank-open'); };
     rankEl.querySelector('.rk-close').addEventListener('click', closeRank);
     rankEl.addEventListener('click', (e) => { if (e.target === rankEl) closeRank(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rankEl.hidden) closeRank(); });
     const renderTop = () => {
       const el = result.querySelector('.res-top');
       const row = (v, i) => '<span class="rk rk' + (i + 1) + '">' + (i ? ICON.medal : ICON.trophy) + ' ' + (v.n ? esc(v.n) + ' ' : '') + '<em>' + fmt(v.s) + '</em></span>';
@@ -742,7 +743,7 @@
         '<button type="button" class="res-close"' + (needName ? ' hidden' : '') + '>Zamknij</button>';
       renderTop();
       const again = result.querySelector('.res-again');
-      result.querySelector('.res-rank').addEventListener('click', () => { renderTop(); rankEl.hidden = false; rankEl.querySelector('.rk-close').focus(); });
+      result.querySelector('.res-rank').addEventListener('click', () => { renderTop(); rankEl.hidden = false; document.documentElement.classList.add('rank-open'); rankEl.querySelector('.rk-close').focus(); });
       const closeBtn = result.querySelector('.res-close');
       closeBtn.addEventListener('click', () => {
         sfx('bomb');
