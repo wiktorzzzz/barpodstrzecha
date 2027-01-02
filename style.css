@@ -1280,3 +1280,12 @@ html.restart-shake body { animation: restartShake .4s ease-in-out; }
 /* Przyciski karty końcowej: jeden pod drugim, ta sama szerokość */
 .pop-result .res-rank, .pop-result .res-again, .pop-result .res-close { display: block; width: min(100%, 15rem); margin: 0.55rem auto 0; box-sizing: border-box; text-align: center; }
 .pop-result .res-rank[hidden], .pop-result .res-again[hidden], .pop-result .res-close[hidden] { display: none; }
+
+/* Ranking na telefonach: okno zawsze w całości na ekranie, lista przewijana palcem */
+.pop-rank { position: fixed; inset: 0; z-index: 1200; padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) max(0.6rem, env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left)); }
+.rk-box { width: min(380px, 100%); height: auto; max-height: 100%; max-height: calc(100dvh - 1.2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 0.5rem; padding: 0.9rem 0.9rem 0.8rem; overflow: hidden; }
+.rk-box .pp-title { flex: 0 0 auto; }
+.rk-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgba(246, 196, 83, 0.6) transparent; }
+.rk-close { flex: 0 0 auto; }
+.rkl { grid-template-columns: 2rem minmax(0, 1fr) auto; padding: 0.5rem 0.3rem; }
+@media (max-height: 480px) { .rk-box { max-width: 460px; padding: 0.6rem; } .rkl { padding: 0.3rem; font-size: 0.8rem; } .rk-box .pp-title { font-size: 1.05rem; } }
