@@ -237,17 +237,6 @@
     wall.addColorStop(1, '#3a2213');
     c.fillStyle = wall;
     c.fillRect(0, 0, W, H);
-    // półka z butelkami
-    const sy = H * 0.3;
-    c.fillStyle = '#2a170d';
-    c.fillRect(0, sy, W, 6);
-    const cols = ['#2f4a1f', '#5a3a12', '#1d3a4a', '#4a2a16'];
-    for (let bx = 10, k = 0; bx < W; bx += 30 + (k % 3) * 6, k++) {
-      const bh = 34 + (k * 7) % 20;
-      c.fillStyle = cols[k % cols.length];
-      c.fillRect(bx, sy - bh, 12, bh);
-      c.fillRect(bx + 3, sy - bh - 10, 6, 10);
-    }
     // lampy
     [0.2, 0.5, 0.8].forEach((f) => {
       const lx = W * f;
