@@ -262,7 +262,7 @@
     lines.forEach((l) => cardBox.appendChild(el('p', 'kf-line', l)));
     if (form) cardBox.appendChild(form);
     btns.forEach(([label, fn, primary]) => {
-      const b = el('button', primary ? 'pp-go' : '', label);
+      const b = el('button', primary ? 'pp-go' + (primary === 'again' ? ' kf-again' : '') : '', label);
       b.type = 'button';
       b.addEventListener('click', fn);
       cardBox.appendChild(b);
@@ -1253,7 +1253,7 @@
     lines.push('Osiągnięcia: ' + achDone.length + '/' + Object.keys(ACH).length);
     showCard('Koniec gry', lines, [
       ['★ Ranking', showRank],
-      ['↻ Jeszcze raz', start, true],
+      ['↻ Jeszcze raz', start, 'again'],
       ['✕ Zamknij', closeGame]
     ], null, medalOf(score));
   };
