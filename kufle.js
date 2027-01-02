@@ -22,16 +22,16 @@
   let best = parseInt(LS('bpsKufleBest'), 10) || 0;
 
   const loadTop = () => {
-    const req = fetch('/api/record?game=kufle', { cache: 'no-store' })
+    const req = fetch('/api/record', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { top = norm(d.top); return true; })
+      .then((d) => { top = norm(d.top); if (top[0] && top[0].s > best) { best = top[0].s; if (hudBest) paintHud(); } return true; })
       .catch(() => false);
     return Promise.race([req, new Promise((res) => setTimeout(() => res(false), 3500))]);
   };
   const postScore = (score, name) => fetch('/api/record', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ score, name, game: 'kufle' })
+    body: JSON.stringify({ score, name })
   }).then((r) => (r.ok ? r.json() : Promise.reject()));
 
   /* ---------- DOM ---------- */
@@ -67,12 +67,12 @@
     rankEl = el('div', 'pop-pause pop-rank');
     rankEl.hidden = true;
     rankEl.setAttribute('role', 'dialog');
-    rankEl.setAttribute('aria-label', 'Ranking Łap kufle');
+    rankEl.setAttribute('aria-label', 'Ranking');
     const rb = el('div', 'pp-box rk-box');
     const rl = el('ol', 'rk-list');
     const rc = el('button', 'rk-close', 'Zamknij');
     rc.type = 'button';
-    rb.append(el('div', 'pp-title', 'Ranking – Łap kufle'), rl, rc);
+    rb.append(el('div', 'pp-title', 'Ranking'), rl, rc);
     rankEl.appendChild(rb);
     rankEl.addEventListener('click', (e) => { if (e.target === rankEl) rankEl.hidden = true; });
     rc.addEventListener('click', () => { rankEl.hidden = true; });
