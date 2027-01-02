@@ -1493,6 +1493,12 @@ body::before {
 /* Utrzymaj chłopa */
 .ch-root { background: #0a0d20; }
 .ch-root .kf-canvas { cursor: default; }
+.ch-root .kf-title { line-height: 1.2; padding-bottom: 0.08em; }
+.ch-gl { opacity: 0; transition: opacity 0.6s; }
+.ch-gl.on { opacity: 1; }
+.ch-flat[hidden] { display: none; }
+.ch-root .kf-hint { background: radial-gradient(75% 46% at 50% 36%, rgba(8, 8, 20, 0.78), rgba(8, 8, 20, 0.5) 55%, rgba(8, 8, 20, 0) 100%); }
+@media (min-height: 600px) { .ch-root .kf-hint { align-content: start; padding-top: max(calc(var(--kf-hud, 5.5rem) + 1rem), 13vh); } }
 .ch-root .kf-cbar i { transition: width 0.1s linear, background-color 0.2s; }
 /* Wybór gry: kafelki z podglądem, rekordem i liderem */
 .gp-pick { overflow: auto; }
