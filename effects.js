@@ -1028,6 +1028,7 @@
         pop.appendChild(s);
       }
     };
+    let bubblesPicked = false;
     wrap.addEventListener('contextmenu', (e) => e.preventDefault());
     wrap.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
@@ -1036,6 +1037,14 @@
       if (paused || pendingSave || !b || b.classList.contains('popped')) return;
       // Niewidoczny bąbelek (jeszcze nie pojawiony lub znikający) nie reaguje na dotyk
       if (parseFloat(getComputedStyle(b).opacity) < 0.15) return;
+      // Pierwsze dotknięcie bąbelka (przed startem) pozwala wybrać grę
+      if (!playing && !bubblesPicked && window.bpsKufle) {
+        window.bpsKufle.choose(() => {
+          bubblesPicked = true;
+          b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, isPrimary: true, clientX: e.clientX, clientY: e.clientY }));
+        });
+        return;
+      }
       // Dotyk w marginesie bomby lub atrapy (poza jej kołem) trafia w najbliższy zwykły bąbelek, jeśli taki jest obok
       if (playing && (b.dataset.kind === 'bomb' || b.dataset.kind === 'decoy')) {
         const br = b.getBoundingClientRect();
@@ -1052,6 +1061,7 @@
       const kind = playing ? b.dataset.kind : '';
       if (!playing) {
         playing = true;
+        bubblesPicked = false;
         document.documentElement.classList.add('game-lock');
         wrap.classList.add('playing');
         unlockBombs();

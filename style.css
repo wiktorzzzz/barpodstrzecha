@@ -1299,3 +1299,26 @@ html.rank-open { overflow: hidden; }
 .rk-box .rk-close { font-size: 1em; }
 @media (max-width: 480px) { .rk-box { width: 100%; } }
 @media (max-height: 480px) { .rk-box { width: min(460px, 100%); font-size: 0.8rem; } }
+/* Gra "Łap kufle" */
+.kf-root { position: fixed; inset: 0; z-index: 2900; background: radial-gradient(120% 80% at 50% 100%, #4a2a16 0%, #2a1810 55%, #160c07 100%); touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; color: #f6e7c8; }
+.kf-root[hidden] { display: none; }
+.kf-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: none; }
+.kf-hud { position: absolute; top: 0; left: 0; right: 0; display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) 0.6rem max(0.6rem, env(safe-area-inset-left)); pointer-events: none; }
+.kf-chip { display: inline-flex; align-items: baseline; gap: 0.3rem; padding: 0.35rem 0.7rem; border-radius: 999px; background: rgba(20, 12, 8, 0.7); border: 1px solid rgba(246, 196, 83, 0.4); font-size: clamp(0.8rem, 0.7rem + 0.4vw, 1.05rem); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kf-chip small { font-size: 0.65em; opacity: 0.75; letter-spacing: 0.05em; }
+.kf-lives { color: #ff7b72; letter-spacing: 0.1em; }
+.kf-x { pointer-events: auto; min-width: 44px; min-height: 44px; border-radius: 50%; border: 1px solid rgba(246, 196, 83, 0.5); background: rgba(20, 12, 8, 0.7); color: #f6e7c8; font-size: 1.1rem; cursor: pointer; }
+.kf-x:focus-visible, .kf-nick:focus-visible { outline: 3px solid #f6c453; outline-offset: 2px; }
+.kf-hint { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 1.5rem; pointer-events: none; font-size: clamp(1rem, 0.9rem + 1vw, 1.6rem); line-height: 1.4; text-shadow: 0 2px 8px #000; }
+.kf-hint[hidden] { display: none; }
+.kf-card { z-index: 5; }
+.kf-line { margin: 0; color: #f6e7c8; }
+.kf-form { display: grid; gap: 0.5rem; }
+.kf-nick { min-height: 46px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgba(246, 196, 83, 0.6); background: rgba(255, 255, 255, 0.08); color: #fff; font: inherit; font-size: 16px; text-align: center; }
+.kf-form button { min-height: 46px; border-radius: 999px; border: 1px solid #f6c453; cursor: pointer; font: 700 0.95rem/1 inherit; font-family: inherit; }
+.kf-form button:disabled { opacity: 0.6; }
+.kf-err { min-height: 1em; color: #ff9a92; }
+.kf-hit { animation: kfHit 0.25s ease-out; }
+@keyframes kfHit { from { box-shadow: inset 0 0 0 100vmax rgba(200, 30, 30, 0.35); } to { box-shadow: inset 0 0 0 100vmax rgba(200, 30, 30, 0); } }
+@media (prefers-reduced-motion: reduce) { .kf-hit { animation: none; } }
+@media (max-width: 380px) { .kf-chip small { display: none; } }
